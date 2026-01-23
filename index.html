@@ -1,34 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PLDE - Procedural Language Drill Engine</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <title>PLDE-EDU | المنصة التعليمية</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <!-- GOOGLE FONT: CAIRO -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        /* BRUTALIST CSS - MOBILE OPTIMIZED */
+        /* BRUTALIST CSS - ARABIC RTL OPTIMIZED */
         :root {
-            --bg: #ffffff;
+            --bg: #f4f4f9;
             --fg: #000000;
             --border: 3px solid #000000;
+            --accent: #0056b3;
         }
         * { box-sizing: border-box; }
         
         body { 
-            font-family: 'Courier New', monospace; 
+            font-family: 'Cairo', sans-serif; 
             margin: 0; 
             padding: 0; 
             background: var(--bg); 
             color: var(--fg); 
-            line-height: 1.4;
+            line-height: 1.5;
+            direction: rtl; /* RIGHT TO LEFT */
+            text-align: right;
         }
 
         .app-container {
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
-            padding-bottom: 200px; /* Space for Sticky Footer */
+            padding-bottom: 200px;
         }
 
         .view { display: none; }
@@ -36,9 +44,10 @@
 
         /* BREADCRUMBS */
         .breadcrumb-bar {
-            font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;
+            font-size: 14px; color: #666; font-weight: bold;
             border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 15px;
             display: flex; justify-content: space-between;
+            flex-direction: row-reverse; /* Keep logic visual */
         }
 
         /* LOGIN VIEW SPECIFIC */
@@ -49,25 +58,30 @@
         
         /* VECTOR CONTAINER */
         .vector-container {
-            border: var(--border); padding: 30px 20px 20px 20px; margin: 30px 0; position: relative;
+            border: var(--border); padding: 35px 20px 20px 20px; margin: 30px 0; position: relative;
+            background: #fff;
+            box-shadow: 5px 5px 0px #000;
         }
         .vector-label {
-            background: black; color: white; padding: 5px 10px; position: absolute;
-            top: -15px; left: 15px; font-weight: bold; text-transform: uppercase;
-            font-size: 14px; letter-spacing: 1px;
+            background: black; color: white; padding: 5px 15px; position: absolute;
+            top: -18px; right: 15px; /* RTL FLIP */
+            font-weight: bold; 
+            font-size: 16px; 
+            border-radius: 4px;
         }
         .language-pair { margin-bottom: 25px; }
         .language-label {
-            display: block; margin-bottom: 8px; font-weight: bold; text-transform: uppercase;
-            letter-spacing: 1px; font-size: 12px; color: #444;
+            display: block; margin-bottom: 8px; font-weight: bold;
+            font-size: 14px; color: #444;
         }
         
         select, input[type="text"] {
             width: 100%; padding: 15px; font-size: 18px; border: var(--border);
-            font-family: monospace; background: white; -webkit-appearance: none;
-            appearance: none; cursor: pointer; border-radius: 0; outline: none;
+            font-family: 'Cairo', sans-serif; background: white; -webkit-appearance: none;
+            appearance: none; cursor: pointer; border-radius: 8px; outline: none;
+            text-align: right;
         }
-        select:focus, input[type="text"]:focus { background: #f0f0f0; }
+        select:focus, input[type="text"]:focus { background: #eef; border-color: var(--accent); }
         
         /* STATUS LINE */
         #status-line {
@@ -76,19 +90,8 @@
 
         /* CREDITS FOOTER */
         .credits-footer {
-            margin-top: 60px; text-align: center; border-top: 2px solid #000;
-            padding-top: 20px; color: #000;
-        }
-        .credits-name {
-            font-weight: 900; color: #000; font-size: 22px;
-            letter-spacing: 1px; margin-bottom: 8px;
-        }
-        .credits-phone {
-            font-weight: bold; font-size: 18px; color: #000;
-            margin-bottom: 8px; font-family: monospace;
-        }
-        .credits-title {
-            font-size: 14px; font-weight: bold; letter-spacing: 2px; color: #000;
+            margin-top: 60px; text-align: center; border-top: 2px solid #ccc;
+            padding-top: 20px; color: #666; font-size: 12px;
         }
         
         /* STICKY TIMER */
@@ -96,13 +99,13 @@
             position: sticky; top: 0; background: var(--bg); z-index: 1000;
             border-bottom: var(--border); padding: 10px 20px; margin: 0 -20px 20px -20px; 
         }
-        #timer-bar { height: 25px; background: #000000; width: 0%; transition: width 0.1s linear; }
+        #timer-bar { height: 15px; background: var(--accent); width: 0%; transition: width 0.1s linear; border-radius: 10px; }
 
         #phase-label {
-            text-align: center; font-size: 14px; font-weight: bold; letter-spacing: 2px;
-            color: #666; margin-bottom: 10px; text-transform: uppercase;
+            text-align: center; font-size: 16px; font-weight: bold;
+            color: var(--accent); margin-bottom: 10px;
         }
-        .cumulative-warning { color: red !important; animation: pulse 2s infinite; }
+        .cumulative-warning { color: #d90429 !important; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
         
         #stage { 
@@ -110,156 +113,88 @@
             text-align: center; font-size: 24px; display: flex; flex-direction: column;
             justify-content: center; align-items: center; word-wrap: break-word;
             overflow-wrap: break-word; max-width: 100%;
+            background: white; border-radius: 12px;
         }
 
         /* TEXT INTERACTION */
-        .speakable { cursor: pointer; transition: color 0.2s; }
-        .speakable:hover { color: #555; text-decoration: underline; }
+        .speakable { cursor: pointer; transition: color 0.2s; direction: ltr; unicode-bidi: embed; } /* English Text needs LTR */
+        .speakable:hover { color: var(--accent); text-decoration: underline; }
         
         .translation-text {
-            font-size: 0.9rem; color: #666; font-style: italic; margin-top: 10px; font-weight: normal;
+            font-size: 1.1rem; color: #555; margin-top: 10px; font-weight: bold;
         }
         
         .phonetic-text {
-            font-family: 'Courier New', monospace;
-            color: #800080; /* Purple */
-            font-size: 0.9rem;
-            margin-top: 5px;
-            font-weight: bold;
+            font-family: monospace; color: #800080; font-size: 0.9rem; margin-top: 5px; direction: ltr;
         }
 
         /* STICKY ACTION FOOTER */
         #input-area { 
-            text-align: center; position: fixed; bottom: 0; left: 0; width: 100%;
+            text-align: center; position: fixed; bottom: 0; right: 0; width: 100%; /* RTL Fix */
             background: white; border-top: 3px solid black; padding: 15px;
             z-index: 2000; box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
         }
-        #user-input { margin-bottom: 10px; }
+        #user-input { margin-bottom: 10px; text-align: left; direction: ltr; } /* English Input */
 
         button { 
             padding: 15px 25px; margin: 5px; font-size: 18px; border: var(--border); 
-            background: white; color: black; font-family: monospace; font-weight: bold;
-            cursor: pointer; text-transform: uppercase; min-height: 54px;
-            touch-action: manipulation; border-radius: 0;
+            background: white; color: black; font-family: 'Cairo', sans-serif; font-weight: bold;
+            cursor: pointer; min-height: 54px;
+            touch-action: manipulation; border-radius: 8px;
+            box-shadow: 3px 3px 0px #000;
         }
-        button:hover:not(:disabled) { background: black; color: white; }
-        button:disabled { opacity: 0.3; cursor: not-allowed; border-color: #999; color: #999; }
+        button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000; }
+        button:hover:not(:disabled) { background: #000; color: white; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; border-color: #999; color: #999; }
         
-        .lesson-btn { display: block; width: 100%; margin: 15px 0; text-align: left; position: relative; }
-        .lesson-btn.locked { opacity: 0.5; cursor: not-allowed; background: #eee; }
+        .lesson-btn { display: block; width: 100%; margin: 15px 0; text-align: right; position: relative; }
+        .lesson-btn.locked { opacity: 0.6; cursor: not-allowed; background: #eee; border-style: dashed; }
         .lesson-btn.decayed {
-            border-color: #FFD700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-            animation: borderPulse 2s infinite;
+            border-color: #ffaa00; background: #fffdf0;
         }
-        @keyframes borderPulse { 0% { border-color: #FFD700; } 50% { border-color: #FFA500; } 100% { border-color: #FFD700; } }
 
-        .score-badge { float: right; font-size: 14px; background: black; color: white; padding: 2px 6px; }
-        .badge-green { background: #00aa00 !important; }
-        .badge-yellow { background: #bba500 !important; color: black !important; }
-        .badge-red { background: #aa0000 !important; }
+        .score-badge { float: left; font-size: 14px; background: black; color: white; padding: 2px 8px; border-radius: 4px; } /* RTL FLIP */
+        .badge-green { background: #008000 !important; }
+        .badge-yellow { background: #ffaa00 !important; color: black !important; }
         
-        .option-btn { display: block; width: 100%; margin: 15px 0; text-align: left; }
+        .option-btn { display: block; width: 100%; margin: 15px 0; text-align: left; direction: ltr; } /* Options usually English */
         .action-bar { display: flex; flex-direction: row; gap: 10px; justify-content: space-between; }
         .action-bar button { flex: 1; }
         
         /* AUDIO OPTION BUTTONS */
         .audio-options-container {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            margin-top: 20px;
+            display: flex; flex-direction: column; gap: 15px; width: 100%; margin-top: 20px;
         }
         .audio-option-btn {
-            padding: 20px;
-            text-align: left;
-            font-size: 18px;
-            background: #fff;
-            color: #000;
-            border: var(--border);
-            width: 100%;
-            transition: all 0.2s;
-            cursor: pointer;
+            padding: 20px; text-align: left; direction: ltr;
+            font-size: 18px; background: #fff; color: #000; border: var(--border);
+            width: 100%; transition: all 0.2s; cursor: pointer;
         }
-        .audio-option-btn:hover {
-            background: #f0f0f0;
-        }
-        .audio-option-btn.selected {
-            background: #000;
-            color: #fff;
-            border-color: #000;
-        }
+        .audio-option-btn.selected { background: #000; color: #fff; }
 
-        .word-bank, .letter-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0; }
+        .word-bank, .letter-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0; direction: ltr; }
         .word-btn, .letter-btn { 
-            font-size: 20px; padding: 12px 18px; transition: all 0.2s ease;
-            border: var(--border); background: white; color: black; cursor: pointer;
+            font-size: 20px; padding: 12px 18px; border: var(--border); background: white; color: black;
             font-family: monospace; text-transform: uppercase;
         }
-        .letter-btn { font-size: 24px; padding: 15px; min-width: 50px; }
-        .word-btn:not(:disabled):hover, .letter-btn:not(:disabled):hover {
-            transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: black; color: white;
-        }
-        .letter-btn:disabled, .word-btn:disabled { opacity: 0.3; cursor: not-allowed; }
         
         #selected-words-area {
             display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
             margin: 20px 0; min-height: 60px; padding: 15px;
-            border: 2px dashed #999; background: #f8f8f8; border-radius: 0; align-items: center;
+            border: 2px dashed #999; background: #f8f8f8; border-radius: 8px; align-items: center; direction: ltr;
         }
         .word-pill, .letter-pill {
             font-size: 20px; padding: 12px 18px; border: var(--border);
-            background: white; color: black; cursor: pointer; font-family: monospace; font-weight: bold; position: relative;
+            background: white; color: black; font-weight: bold; position: relative;
         }
-        .letter-pill { font-size: 24px; padding: 15px; min-width: 50px; }
-        .word-pill:hover, .letter-pill:hover { background: black; color: white; }
-        .word-pill::after, .letter-pill::after {
-            content: "✕"; position: absolute; top: -8px; right: -8px;
-            background: red; color: white; width: 20px; height: 20px;
-            border-radius: 50%; font-size: 12px; display: flex;
-            align-items: center; justify-content: center; opacity: 0;
-            transform: scale(0.8); transition: all 0.2s ease;
-        }
-        .word-pill:hover::after, .letter-pill:hover::after { opacity: 1; transform: scale(1); }
-        
-        .sentence-instructions { font-size: 14px; color: #666; text-align: center; margin-bottom: 10px; font-style: italic; }
-
-        #feedback { height: 40px; margin: 20px 0; font-size: 20px; font-weight: bold; text-align: center; text-transform: uppercase; }
-        .fail-flash { animation: flashRed 0.5s; }
-        @keyframes flashRed { 0%, 100% { background-color: white; } 50% { background-color: #ff0000; } }
-        
-        .correct-answer-display { font-size: 42px; font-weight: bold; color: #000; margin: 20px 0; text-align: center; line-height: 1.3; }
-        .report-card { border: 4px solid black; padding: 20px; text-align: center; }
-        .report-grade { font-size: 60px; font-weight: bold; margin: 20px 0; }
-        .placeholder-box { border: 2px dashed #999; padding: 20px; background: #eee; margin: 10px 0; font-size: 14px; color: #555; }
         
         .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px;}
         .settings-btn { padding: 8px 12px; font-size: 14px; min-height: auto; width: auto; flex-shrink: 0; }
         
-        .voice-feedback { font-size: 12px; color: #666; margin-top: 5px; text-transform: none; letter-spacing: 0; }
-        .single-word-display { font-size: 32px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
-        .voice-listening { background: red !important; color: white !important; }
-        
-        /* AUDIO PLAYING INDICATOR */
-        .audio-playing-indicator {
-            color: #0000FF;
-            font-weight: bold;
-            font-size: 14px;
-            animation: pulse 1.5s infinite;
-            margin-bottom: 10px;
-        }
-        
         /* CREATOR BUTTON */
-        .creator-btn {
-            background-color: #800080;
-            color: white;
-            border-color: #800080;
-        }
-        .creator-btn:hover {
-            background-color: #4b004b;
-        }
-        
-        /* OVERLAY FOR SILENT WAKE-UP */
+        .creator-btn { background-color: #800080; color: white; border-color: #800080; }
+
+        /* LOADING SPINNER */
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
@@ -267,7 +202,7 @@
 
 <!-- AUDIO INITIALIZATION OVERLAY -->
 <div id="loading-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:3000; align-items:center; justify-content:center; flex-direction:column;">
-    <div style="font-size:24px; font-weight:bold; letter-spacing:2px; margin-bottom:20px; text-transform:uppercase;">INITIALIZING NEURAL VOICE...</div>
+    <div style="font-size:24px; font-weight:bold; margin-bottom:20px;">جاري تحميل الصوت...</div>
     <div style="width:50px; height:50px; border:5px solid black; border-top:5px solid transparent; border-radius:50%; animation:spin 1s linear infinite;"></div>
 </div>
 
@@ -276,442 +211,136 @@
     <!-- LOGIN -->
     <div id="login-view" class="view">
         <div class="centered-view">
-            <h1 style="text-transform: uppercase; border-bottom: 3px solid black; padding-bottom: 10px; margin-bottom: 40px;">PLDE // GATEWAY</h1>
-            <div style="font-size: 60px; margin-bottom: 20px;">🔒</div>
+            <h1 style="border-bottom: 3px solid black; padding-bottom: 10px; margin-bottom: 40px;">بوابة الطالب</h1>
+            <div style="font-size: 60px; margin-bottom: 20px;">🎓</div>
             <div style="margin-bottom: 20px;">
-                <input type="text" id="access-code" placeholder="ENTER CODE" style="text-align: center; font-size: 28px; letter-spacing: 2px;">
+                <input type="text" id="access-code" placeholder="أدخل كود الطالب" style="text-align: center; font-size: 28px; direction: ltr;">
             </div>
             
             <!-- REMEMBER ME CHECKBOX -->
             <div style="margin-bottom: 30px;">
-                <label style="font-family: monospace; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: bold;">
+                <label style="font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: bold;">
                     <input type="checkbox" id="remember-me-check" checked style="width: 20px; height: 20px; accent-color: black;"> 
-                    REMEMBER ME
+                    تذكر بياناتي
                 </label>
             </div>
 
-            <button id="login-btn" style="width: 100%; font-size: 24px;">LOGIN</button>
+            <button id="login-btn" style="width: 100%; font-size: 24px;">دخول</button>
             <div id="login-status" style="margin-top: 20px; color: red; font-weight: bold;"></div>
-            <div style="display:none;">ACCESS LIMITED TO 2 DEVICES PER CODE</div>
+            
             <div class="credits-footer">
-                <div class="credits-name">CONCEPT & CODE BY ABD-ALRAHMAN GAMAL</div>
-                <div class="credits-phone">01001395058</div>
-                <div class="credits-title">LANGUAGE ENGINEER & EDUCATOR</div>
+                <div class="credits-name">Powered by PLDE Engine</div>
+                <div class="credits-title">Egyptian Education Edition</div>
             </div>
         </div>
     </div>
 
-    <!-- CONFIG -->
+    <!-- CONFIG (SCHOOL SELECTOR) -->
     <div id="language-selector-view" class="view">
-        <h1 style="text-transform: uppercase; border-bottom: 3px solid black; padding-bottom: 10px;">PLDE // LANGUAGE SELECTOR</h1>
+        <h1 style="border-bottom: 3px solid black; padding-bottom: 10px;">بيانات المنهج</h1>
         <div class="vector-container">
-            <div class="vector-label">DEFINE VECTOR</div>
+            <div class="vector-label">اختر الصف الدراسي</div>
+            
+            <!-- STAGE -->
             <div class="language-pair">
-                <label class="language-label">I SPEAK (NATIVE)</label>
-                <select id="native-select"><option value="">-- SELECT --</option></select>
+                <label class="language-label">المرحلة الدراسية</label>
+                <select id="stage-select">
+                    <option value="">-- اختر المرحلة --</option>
+                    <option value="الابتدائية">المرحلة الابتدائية (Primary)</option>
+                    <option value="الإعدادية">المرحلة الإعدادية (Prep)</option>
+                    <option value="الثانوية">المرحلة الثانوية (Secondary)</option>
+                </select>
             </div>
+
+            <!-- YEAR -->
             <div class="language-pair">
-                <label class="language-label">I LEARN (TARGET)</label>
-                <select id="target-select"><option value="">-- SELECT --</option></select>
+                <label class="language-label">الصف</label>
+                <select id="year-select">
+                    <option value="">-- اختر الصف --</option>
+                    <!-- Populated by JS -->
+                </select>
             </div>
+
+            <!-- TERM -->
             <div class="language-pair">
-                <label class="language-label">DIFFICULTY</label>
-                <select id="level-select">
-                    <option value="ALL">ALL LEVELS</option>
-                    <option value="A1">A1 (BEGINNER)</option>
-                    <option value="A1.1">A1.1</option>
-                    <option value="A1.2">A1.2</option>
-                    <option value="A2">A2 (ELEMENTARY)</option>
-                    <option value="A2.1">A2.1</option>
-                    <option value="A2.2">A2.2</option>
-                    <option value="B1">B1 (INTERMEDIATE)</option>
-                    <option value="B1.1">B1.1</option>
-                    <option value="B1.2">B1.2</option>
-                    <option value="B2">B2 (UPPER INTERMEDIATE)</option>
-                    <option value="B2.1">B2.1</option>
-                    <option value="B2.2">B2.2</option>
-                    <option value="C1">C1 (ADVANCED)</option>
-                    <option value="C2">C2 (PROFICIENCY)</option>
+                <label class="language-label">الفصل الدراسي</label>
+                <select id="term-select">
+                    <option value="الترم الأول">الترم الأول (Term 1)</option>
+                    <option value="الترم الثاني">الترم الثاني (Term 2)</option>
                 </select>
             </div>
         </div>
         
         <!-- STATUS LINE -->
-        <div id="status-line">Select languages to see availability.</div>
+        <div id="status-line">الرجاء اختيار بيانات المنهج.</div>
 
         <div style="margin-top: 20px;">
-            <button id="start-learning-btn" disabled style="width: 100%;">START LEARNING</button>
+            <button id="start-learning-btn" disabled style="width: 100%;">ابدأ المذاكرة</button>
         </div>
         <!-- LOGOUT BUTTON -->
-        <button id="logout-btn" style="width: 100%; border-color: red; color: red; margin-top: 40px; font-weight: bold;">⏻ LOGOUT</button>
+        <button id="logout-btn" style="width: 100%; border-color: red; color: red; margin-top: 40px; font-weight: bold;">⏻ خروج</button>
     </div>
 
     <!-- DASHBOARD -->
     <div id="dashboard-view" class="view">
         <div class="header-bar" id="dashboard-header">
-            <h1 style="text-transform: uppercase; border-bottom: 3px solid black; padding-bottom: 10px; margin: 0; flex: 1;">DASHBOARD</h1>
-            <!-- CREATOR BUTTON INJECTED HERE VIA JS -->
-            <button id="change-languages-btn" class="settings-btn">← CHANGE</button>
+            <h1 style="border-bottom: 3px solid black; padding-bottom: 10px; margin: 0; flex: 1;">لوحة التحكم</h1>
+            <button id="change-languages-btn" class="settings-btn">تغيير الصف ←</button>
         </div>
-        <div class="breadcrumb-bar" id="dashboard-breadcrumb"><span>LOADING...</span></div>
-        <div id="dashboard-status" style="margin-bottom: 20px; font-weight: bold;">Initializing...</div>
+        <div class="breadcrumb-bar" id="dashboard-breadcrumb"><span>جاري التحميل...</span></div>
+        <div id="dashboard-status" style="margin-bottom: 20px; font-weight: bold;">جاري تجهيز الدروس...</div>
         <div id="lessons-container"></div>
-        
-        <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #999; border-top: 1px dashed #ccc; padding-top: 10px;">
-            Engineered by Abd-Alrahman.Gamal - 01001395058
-        </div>
     </div>
 
     <!-- DRILL -->
     <div id="drill-view" class="view">
         <div class="breadcrumb-bar" id="drill-breadcrumb">
-            <span>DRILL</span><span id="drill-level-indicator">A1</span>
+            <span id="drill-level-indicator"></span><span>تمرين</span>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <button id="back-btn" style="padding: 10px; font-size: 14px; min-height: 40px; background: #000; color: #fff;">✕ QUIT DRILL</button>
+            <button id="back-btn" style="padding: 10px; font-size: 14px; min-height: 40px; background: #d00; color: #fff; border:none;">✕ خروج</button>
             <div id="lesson-title" style="font-weight: bold; font-size: 14px;"></div>
         </div>
         <div id="timer-sticky-wrapper"><div id="timer-bar"></div></div>
-        <div id="phase-label">PHASE: INITIALIZING</div>
-        <div id="step-info" style="text-align: right; font-size: 12px; margin-bottom: 5px;"></div>
+        <div id="phase-label">المرحلة: التجهيز</div>
+        <div id="step-info" style="text-align: left; font-size: 12px; margin-bottom: 5px;"></div>
         
         <!-- AUTO-PLAY INDICATOR -->
-        <div id="autoplay-status" class="audio-playing-indicator" style="text-align: center; display: none;">🔊 PLAYING...</div>
+        <div id="autoplay-status" style="text-align: center; display: none; color: blue; font-weight: bold; margin-bottom:10px;">🔊 استمع...</div>
 
         <div id="stage"></div>
-        <div id="feedback"></div>
+        <div id="feedback" style="height: 40px; margin: 20px 0; font-size: 20px; font-weight: bold; text-align: center;"></div>
+        
         <div id="input-area">
-            <input type="text" id="user-input" placeholder="TYPE HERE..." autocomplete="off" style="display: none;">
+            <input type="text" id="user-input" placeholder="اكتب الإجابة بالإنجليزية..." autocomplete="off" style="display: none;">
             <div class="action-bar">
-                <button id="voice-btn">🎤 VOICE</button>
-                <button id="submit-btn" disabled>SUBMIT</button>
+                <button id="voice-btn">🎤 ميكروفون</button>
+                <button id="submit-btn" disabled>تأكيد</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // --- UNIVERSAL KOREAN MATCHER (V3) ---
-    class UniversalKoreanMatcher {
-      constructor(options = {}) {
-        this.threshold = options.threshold || 0.7;
-        this.useMultipleAlternatives = options.useMultipleAlternatives !== false;
-        this.particles = [
-          '은', '는', '이', '가', '을', '를', '의', '에', '에서', '로', '으로',
-          '과', '와', '도', '만', '까지', '부터', '한테', '께', '이에요', '예요',
-          '입니다', '이야', '야', '이다', '라고', '고', '요', '습니다', '합니다',
-          '죠', '나', '니', '시', '세요' 
-        ];
-        this.phoneticMap = {
-          'ㄲ': 'ㄱ', 'ㅋ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅌ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅍ': 'ㅂ',
-          'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ', 'ㅊ': 'ㅈ', '녜': '네'
-        };
-      }
-
-      match(spoken, correct, options = {}) {
-        if (!spoken || !correct) return this.createResult(false, 0);
-        
-        const spokenVariants = this.generateVariants(spoken);
-        const correctVariants = this.generateVariants(correct);
-        let bestMatch = { similarity: 0, method: 'none', variant: null };
-
-        // 0. SINGLE SYLLABLE MERCY
-        if (correct.length === 1 && spoken.length > 0) {
-            const targetJamo = this.decomposeToJamo(correct);
-            const spokenJamo = this.decomposeToJamo(spoken.charAt(0)); 
-            if (targetJamo.length >= 2 && spokenJamo.length >= 2) {
-                if (targetJamo[1] === spokenJamo[1]) {
-                    return this.createResult(true, 1.0, 'single-syllable-vowel-match');
-                }
-            }
-        }
-
-        for (const sv of spokenVariants) {
-          for (const cv of correctVariants) {
-            // 1. EXACT MATCH
-            if (sv === cv) return this.createResult(true, 1.0, 'exact', sv, cv);
-
-            // 2. REPETITION & CONTAINMENT
-            if (sv.includes(cv) || cv.includes(sv)) {
-                const lenRatio = Math.min(sv.length, cv.length) / Math.max(sv.length, cv.length);
-                if (lenRatio > 0.4 || (cv.length <= 2 && sv.includes(cv))) {
-                    const score = 0.9;
-                    if (score > bestMatch.similarity) {
-                        bestMatch = { similarity: score, method: 'contains', spokenVariant: sv, correctVariant: cv };
-                    }
-                }
-            }
-
-            // 3. SHORT WORD TOLERANCE
-            const dist = this.levenshteinDistance(sv, cv);
-            if (cv.length <= 3 && dist <= 1) {
-                 const score = 0.9;
-                 if (score > bestMatch.similarity) {
-                    bestMatch = { similarity: score, method: 'short-fuzzy', spokenVariant: sv, correctVariant: cv };
-                 }
-            }
-
-            // 4. STANDARD FUZZY MATH
-            const maxLen = Math.max(sv.length, cv.length);
-            const similarity = 1 - (dist / maxLen);
-            
-            if (similarity > bestMatch.similarity) {
-              bestMatch = { similarity, method: 'fuzzy', spokenVariant: sv, correctVariant: cv };
-            }
-          }
-        }
-
-        const threshold = options.threshold || this.threshold;
-        const isMatch = bestMatch.similarity >= threshold;
-        return this.createResult(isMatch, bestMatch.similarity, bestMatch.method, bestMatch.spokenVariant, bestMatch.correctVariant);
-      }
-
-      generateVariants(text) {
-        const variants = new Set();
-        variants.add(text);
-        const normalized = this.deepNormalize(text);
-        variants.add(normalized);
-        const withoutParticles = this.stripParticles(normalized);
-        variants.add(withoutParticles);
-        const phonetic = this.phoneticNormalize(normalized);
-        variants.add(phonetic);
-        const phoneticNoParticles = this.stripParticles(phonetic);
-        variants.add(phoneticNoParticles);
-        const noSpaces = normalized.replace(/\s+/g, '');
-        variants.add(noSpaces);
-        const jamo = this.decomposeToJamo(normalized);
-        variants.add(jamo);
-        return Array.from(variants).filter(v => v && v.length > 0);
-      }
-
-      deepNormalize(text) {
-        return text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,!?~·]/g, '').normalize('NFC');
-      }
-
-      stripParticles(text) {
-        let result = text;
-        const sorted = [...this.particles].sort((a, b) => b.length - a.length);
-        for (const particle of sorted) {
-          if (result.endsWith(particle)) result = result.slice(0, -particle.length);
-          const words = result.split(' ');
-          result = words.map(word => {
-            if (word.endsWith(particle) && word.length > particle.length) return word.slice(0, -particle.length);
-            return word;
-          }).join(' ');
-        }
-        return result.trim();
-      }
-
-      phoneticNormalize(text) {
-        let result = text;
-        for (const [variant, base] of Object.entries(this.phoneticMap)) {
-          result = result.replace(new RegExp(variant, 'g'), base);
-        }
-        return result;
-      }
-
-      decomposeToJamo(text) {
-        const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-        const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
-        const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-        let result = '';
-        for (const char of text) {
-          const code = char.charCodeAt(0);
-          if (code >= 0xAC00 && code <= 0xD7A3) {
-            const syllableIndex = code - 0xAC00;
-            const choIndex = Math.floor(syllableIndex / 588);
-            const jungIndex = Math.floor((syllableIndex % 588) / 28);
-            const jongIndex = syllableIndex % 28;
-            result += CHO[choIndex] + JUNG[jungIndex] + JONG[jongIndex];
-          } else {
-            result += char;
-          }
-        }
-        return result;
-      }
-
-      calculateSimilarity(str1, str2) {
-        if (str1 === str2) return 1.0;
-        const longer = str1.length > str2.length ? str1 : str2;
-        if (longer.length === 0) return 1.0;
-        const distance = this.levenshteinDistance(str1, str2);
-        return (longer.length - distance) / longer.length;
-      }
-
-      levenshteinDistance(str1, str2) {
-        const matrix = Array(str2.length + 1).fill(null).map(() => Array(str1.length + 1).fill(null));
-        for (let i = 0; i <= str1.length; i++) matrix[0][i] = i;
-        for (let j = 0; j <= str2.length; j++) matrix[j][0] = j;
-        for (let j = 1; j <= str2.length; j++) {
-          for (let i = 1; i <= str1.length; i++) {
-            const indicator = str1[i - 1] === str2[j - 1] ? 0 : 1;
-            matrix[j][i] = Math.min(matrix[j][i - 1] + 1, matrix[j - 1][i] + 1, matrix[j - 1][i - 1] + indicator);
-          }
-        }
-        return matrix[str2.length][str1.length];
-      }
-
-      createResult(match, confidence, method = 'none', spokenVariant = null, correctVariant = null) {
-        return { match, confidence: Math.round(confidence * 100) / 100, method, debug: { spokenVariant, correctVariant } };
-      }
-
-      matchWithAlternatives(alternatives, correct, options = {}) {
-        let bestResult = this.createResult(false, 0);
-        for (const alt of alternatives) {
-          const result = this.match(alt.transcript, correct, options);
-          const weightedConfidence = result.confidence * (alt.confidence || 1.0);
-          if (weightedConfidence > bestResult.confidence) {
-            bestResult = { ...result, confidence: weightedConfidence, originalTranscript: alt.transcript, sttConfidence: alt.confidence };
-          }
-        }
-        return bestResult;
-      }
-    }
-
-    const koreanMatcher = new UniversalKoreanMatcher();
-
-    // --- CONSTANTS ---
-    const DECAY_MS = 3 * 24 * 60 * 60 * 1000;
-    const SRS_INTERVALS = [1, 3, 7, 14, 30]; 
-    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-    const LANGUAGES = [
-        { code: "ar", name: "العربية (Arabic)" },
-        { code: "de", name: "Deutsch (German)" },
-        { code: "en", name: "English" },
-        { code: "es", name: "Español (Spanish)" },
-        { code: "fr", name: "Français (French)" },
-        { code: "ko", name: "한국어 (Korean)" },
-        { code: "ru", name: "Русский (Russian)" }
-    ];
-    
-    // NUMBER NORMALIZATION MAP
-    const DIGIT_MAP = {
-        'de': {'1':'eins','2':'zwei','3':'drei','4':'vier','5':'fünf','6':'sechs','7':'sieben','8':'acht','9':'neun','10':'zehn','11':'elf','12':'zwölf'},
-        'en': {'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'},
-        'fr': {'1':'un','2':'deux','3':'trois','4':'quatre','5':'cinq','6':'six','7':'sept','8':'huit','9':'neuf','10':'dix'},
-        'es': {'1':'uno','2':'dos','3':'tres','4':'cuatro','5':'cinco','6':'seis','7':'siete','8':'ocho','9':'nueve','10':'diez'}
-    };
-
-    const FILLER_WORDS = ['the', 'a', 'an', 'and', 'or', 'to', 'is', 'are'];
-    const LANGUAGE_STORAGE_KEY = 'PLDE_LANGUAGE_PAIR'; 
+    // --- EDU CONFIG ---
+    const TARGET_LANG = "en"; // Always English
+    const NATIVE_LANG = "ar"; // Always Arabic
     const SUPABASE_URL = 'https://syrhuxxryctrzjdzexnx.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5cmh1eHhyeWN0cnpqZHpleG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUxMjYzMjUsImV4cCI6MjA4MDcwMjMyNX0.DP4O-USLYPbjGoTwM2fSc8juzLsABrDbGpQ-7CxSAXQ';
+    const EDU_STORAGE_KEY = 'PLDE_EDU_PREFS';
 
     // --- STATE ---
     const appState = {
-        accessCode: '', deviceFingerprint: '', dbProgress: {}, userRole: 'user', 
-        userLanguagePair: { native: null, target: null },
-        selectedLevel: 'ALL', lessons: [], currentLesson: null, currentLessonData: null,
+        accessCode: '', dbProgress: {}, userRole: 'user',
+        selectedStage: '', selectedYear: '', selectedTerm: '',
+        lessons: [], currentLesson: null, currentLessonData: null,
         currentLinkIndex: 0, currentStepKey: '1_model', userInput: '', isAnswered: false,
         timerInterval: null, speechRecognition: null, isListening: false,
-        isShowingCorrectAnswer: false, currentInputSource: 'keyboard',
         reorderState: { mode: null, originalTarget: '', shuffledItems: [], selectedItems: [], availableItems: new Map() },
         passedLinks: [], mistakeCount: 0, linksPassed: 0,
-        inCumulativeMode: false, inFinalBossMode: false,
-        cumulativeQueue: [], finalBossQueue: [], cumulativeIndex: 0,
-        voiceCandidates: [],
-        selectedAudioOption: null,
         allLessonsMeta: [], 
-        isDrillActive: false,
-        isDrillComplete: false // NEW
+        isDrillActive: false, isDrillComplete: false
     };
-
-    // --- HELPER: TIME MULTIPLIER ---
-    function getTimeMultiplier() {
-        return window.innerWidth < 768 ? 1.5 : 1.0;
-    }
-
-    // --- HELPER: INPUT STATE TOGGLE (AUTO-PLAY LOCK) ---
-    // --- HELPER: INPUT STATE TOGGLE (AUTO-PLAY LOCK) ---
-    function setInputState(enabled) {
-        const els = [elements.input, elements.voiceBtn, elements.submitBtn];
-        const customBtns = document.querySelectorAll('.audio-option-btn, .word-btn, .letter-btn, .option-btn');
-        
-        if (!enabled) {
-            els.forEach(e => e.disabled = true);
-            customBtns.forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
-            elements.inputArea.style.opacity = '0.5';
-        } else {
-            elements.input.disabled = false;
-            elements.voiceBtn.disabled = false;
-            
-            if (appState.userInput && appState.userInput.trim().length > 0) {
-                 elements.submitBtn.disabled = false;
-            } else if (elements.submitBtn.innerText === "CONFIRM" && appState.selectedAudioOption) {
-                 elements.submitBtn.disabled = false;
-            } else {
-                 elements.submitBtn.disabled = true; 
-            }
-            
-            customBtns.forEach(b => { b.disabled = false; b.style.opacity = '1'; });
-            elements.inputArea.style.opacity = '1';
-            
-            // FIX: Removed auto-focus so mobile keyboard doesn't hide the Voice button
-        }
-    }
-    // --- INVISIBLE TTS ENGINE (ROBUST V2) ---
-    let ttsState = { text: '', speed: 1.0 };
-    window.utterances = []; 
-
-    function speak(text, lang, onEndCallback, forceNormal = false) {
-        if (!text || !window.speechSynthesis) {
-            if(onEndCallback) onEndCallback();
-            return;
-        }
-
-        window.speechSynthesis.cancel();
-
-        if (forceNormal) {
-            ttsState.speed = 1.0;
-        } else {
-            if (ttsState.text === text) {
-                ttsState.speed = (ttsState.speed === 1.0) ? 0.5 : 1.0;
-            } else {
-                ttsState.text = text;
-                ttsState.speed = 1.0;
-            }
-        }
-
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = ttsState.speed;
-        
-        const voices = window.speechSynthesis.getVoices();
-        const candidates = voices.filter(v => v.lang === lang || v.lang.startsWith(lang));
-        let voice = candidates.find(v => v.name.includes("Google")) || candidates[0];
-        
-        if (voice) u.voice = voice;
-        else u.lang = lang;
-
-        const finish = () => {
-            window.utterances = window.utterances.filter(utt => utt !== u);
-            if (onEndCallback) onEndCallback();
-        };
-
-        u.onend = finish;
-        u.onerror = (e) => {
-            console.warn("TTS Error:", e);
-            finish(); 
-        };
-
-        window.utterances.push(u);
-
-        window.speechSynthesis.speak(u);
-    }
-    
-    // --- AUDIO WAKE-UP HELPER ---
-    function wakeUpAudio() {
-        return new Promise(resolve => {
-            if (!window.speechSynthesis) return resolve();
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(".");
-            u.volume = 0; u.rate = 2.0; 
-            const safety = setTimeout(() => { resolve(); }, 1500);
-            u.onend = () => { clearTimeout(safety); resolve(); };
-            u.onerror = () => { clearTimeout(safety); resolve(); };
-            window.speechSynthesis.speak(u);
-        });
-    }
 
     const elements = {};
     let supabaseClient = null;
@@ -721,22 +350,16 @@
         initSupabase();
         initSpeech();
         setupEvents();
-        generateFingerprint();
-        populateLanguageSelectors();
-        
+        populateSchoolSelectors();
         fetchAllLessonMeta();
         
         // Auto-Login Logic
-        const sessionCode = sessionStorage.getItem('PLDE_CODE');
-        const localCode = localStorage.getItem('PLDE_CODE');
-        const savedCode = sessionCode || localCode;
-
+        const savedCode = localStorage.getItem('PLDE_CODE') || sessionStorage.getItem('PLDE_CODE');
         if (savedCode) {
              elements.accessCodeInput.value = savedCode;
              attemptLogin(savedCode, 'none'); 
         } else {
-             history.replaceState({ view: 'login-view' }, "", "#login");
-             document.getElementById('login-view').classList.add('active');
+             navigateTo('login-view');
         }
     });
 
@@ -745,19 +368,17 @@
         elements.loginBtn = document.getElementById('login-btn');
         elements.accessCodeInput = document.getElementById('access-code');
         elements.loginStatus = document.getElementById('login-status');
-        elements.rememberCheck = document.getElementById('remember-me-check'); 
+        elements.rememberCheck = document.getElementById('remember-me-check');
         
         elements.langView = document.getElementById('language-selector-view');
         elements.dashView = document.getElementById('dashboard-view');
         elements.drillView = document.getElementById('drill-view');
         
-        elements.nativeSelect = document.getElementById('native-select');
-        elements.targetSelect = document.getElementById('target-select');
-        elements.levelSelect = document.getElementById('level-select');
+        elements.stageSelect = document.getElementById('stage-select');
+        elements.yearSelect = document.getElementById('year-select');
+        elements.termSelect = document.getElementById('term-select');
         elements.startBtn = document.getElementById('start-learning-btn');
-        elements.changeLangBtn = document.getElementById('change-languages-btn');
-        elements.statusLine = document.getElementById('status-line'); 
-        elements.dashHeader = document.getElementById('dashboard-header'); // NEW
+        elements.statusLine = document.getElementById('status-line');
         
         elements.container = document.getElementById('lessons-container');
         elements.status = document.getElementById('dashboard-status');
@@ -773,1372 +394,454 @@
         elements.title = document.getElementById('lesson-title');
         elements.stepInfo = document.getElementById('step-info');
         elements.inputArea = document.getElementById('input-area');
-        elements.drillBreadcrumb = document.getElementById('drill-breadcrumb');
-        elements.drillLevelInd = document.getElementById('drill-level-indicator');
-        
         elements.autoPlayStatus = document.getElementById('autoplay-status');
-        elements.logoutBtn = document.getElementById('logout-btn'); // NEW
     }
 
     // --- NAVIGATION ---
     function navigateTo(viewId) {
         document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-        const target = document.getElementById(viewId);
-        if(target) target.classList.add('active');
+        document.getElementById(viewId).classList.add('active');
         if(viewId === 'dashboard-view') updateBreadcrumbs();
-        if(viewId === 'drill-view') updateDrillHeader();
-        history.pushState({ view: viewId }, "", "#" + viewId.replace('-view', ''));
-        window.scrollTo(0,0);
     }
-
-    // BACK BUTTON GUARD
-    window.onpopstate = (event) => {
-        if (appState.isDrillActive && !appState.isDrillComplete) {
-            if (confirm("Quit Lesson? Progress will be lost.")) {
-                appState.isDrillActive = false;
-                stopTimer();
-                if(appState.isListening && appState.speechRecognition) appState.speechRecognition.stop();
-                if (window.speechSynthesis) window.speechSynthesis.cancel();
-            } else {
-                history.pushState({ view: 'drill-view' }, "", "#drill");
-                return;
-            }
-        }
-
-        if (event.state && event.state.view) {
-            const viewId = event.state.view;
-            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-            document.getElementById(viewId).classList.add('active');
-        } else {
-            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-            elements.loginView.classList.add('active');
-        }
-    };
-    
-    // REFRESH GUARD
-    window.onbeforeunload = (e) => {
-        if (appState.isDrillActive && !appState.isDrillComplete) {
-            e.preventDefault();
-            e.returnValue = "Quit?";
-            return "Quit?";
-        }
-    };
 
     function updateBreadcrumbs() {
-        if(appState.userLanguagePair.native && appState.userLanguagePair.target) {
-            const nat = appState.userLanguagePair.native.toUpperCase();
-            const tar = appState.userLanguagePair.target.toUpperCase();
-            const lvl = appState.selectedLevel;
-            elements.dashBreadcrumb.innerHTML = `<span>${nat} > ${tar}</span><span>LEVEL: ${lvl}</span>`;
-        }
+        elements.dashBreadcrumb.innerHTML = `<span>${appState.selectedStage} > ${appState.selectedYear}</span><span>${appState.selectedTerm}</span>`;
     }
 
-    function updateDrillHeader() {
-        if(appState.currentLessonData) {
-            elements.drillLevelInd.innerText = appState.currentLessonData.meta?.level || appState.selectedLevel;
+    // --- SCHOOL LOGIC ---
+    function populateSchoolSelectors() {
+        // Stage change updates Year options
+        elements.stageSelect.onchange = () => {
+            const stage = elements.stageSelect.value;
+            elements.yearSelect.innerHTML = '<option value="">-- اختر الصف --</option>';
+            
+            let years = [];
+            if(stage === 'الابتدائية') years = ['الصف الأول', 'الصف الثاني', 'الصف الثالث', 'الصف الرابع', 'الصف الخامس', 'الصف السادس'];
+            else if(stage === 'الإعدادية') years = ['الصف الأول', 'الصف الثاني', 'الصف الثالث'];
+            else if(stage === 'الثانوية') years = ['الصف الأول', 'الصف الثاني', 'الصف الثالث'];
+            
+            years.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y; opt.textContent = y;
+                elements.yearSelect.appendChild(opt);
+            });
+            updateStatus();
+        };
+        
+        elements.yearSelect.onchange = updateStatus;
+        elements.termSelect.onchange = updateStatus;
+    }
+
+    function updateStatus() {
+        const s = elements.stageSelect.value;
+        const y = elements.yearSelect.value;
+        const t = elements.termSelect.value;
+        
+        if (!s || !y || !t) {
+            elements.startBtn.disabled = true;
+            elements.statusLine.innerText = "الرجاء اختيار بيانات المنهج كاملة.";
+            return;
+        }
+
+        const count = appState.allLessonsMeta.filter(m => {
+            if(!m) return false;
+            return m.stage === s && m.year === y && m.term === t;
+        }).length;
+
+        if (count > 0) {
+            elements.statusLine.innerHTML = `✅ تم العثور على ${count} درس`;
+            elements.statusLine.style.color = "green";
+            elements.startBtn.disabled = false;
+        } else {
+            elements.statusLine.innerHTML = `❌ لا يوجد محتوى متاح حالياً لهذا الصف.`;
+            elements.statusLine.style.color = "red";
+            elements.startBtn.disabled = true;
         }
     }
 
     // --- AUTH ---
-    function generateFingerprint() { appState.deviceFingerprint = navigator.userAgent + screen.width + screen.height; }
-    
+    function initSupabase() { if (window.supabase) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+
     function handleLogin() {
         const code = elements.accessCodeInput.value.trim().toUpperCase();
-        if (!code) { elements.loginStatus.innerText = "PLEASE ENTER A CODE"; return; }
-        
-        const remember = elements.rememberCheck.checked;
-        const storageStrategy = remember ? 'local' : 'session';
-        
-        elements.loginBtn.disabled = true; elements.loginStatus.innerText = "VERIFYING...";
-        attemptLogin(code, storageStrategy);
+        if (!code) return;
+        elements.loginBtn.disabled = true; elements.loginStatus.innerText = "جاري التحقق...";
+        attemptLogin(code, elements.rememberCheck.checked ? 'local' : 'session');
     }
     
-    async function attemptLogin(code, storageStrategy = 'none') {
-        if (!supabaseClient) { elements.loginStatus.innerText = "DB ERROR"; return; }
+    async function attemptLogin(code, storageStrategy) {
+        if (!supabaseClient) return;
         try {
             const { data: row, error } = await supabaseClient.from('user_profiles').select('*').eq('access_code', code).single();
-            if (error || !row) { elements.loginStatus.innerText = "INVALID CODE"; elements.loginBtn.disabled = false; return; }
+            if (error || !row) { elements.loginStatus.innerText = "كود غير صحيح"; elements.loginBtn.disabled = false; return; }
             
-            const fp = appState.deviceFingerprint;
-            let granted = false, update = null;
-            if (row.device_1 === fp || row.device_2 === fp) granted = true;
-            else if (!row.device_1) { granted = true; update = { device_1: fp }; }
-            else if (!row.device_2) { granted = true; update = { device_2: fp }; }
-            
-            if (!granted) { elements.loginStatus.innerText = "DEVICE LIMIT (MAX 2)"; elements.loginBtn.disabled = false; return; }
-            if (update) await supabaseClient.from('user_profiles').update(update).eq('access_code', code);
-            
+            // Simplified Device Check for EDU version (Less strict)
             appState.accessCode = code; 
             appState.dbProgress = row.progress || {};
-            appState.userRole = row.role || 'user'; // NEW: Store Role
+            appState.userRole = row.role || 'user';
             
             if (storageStrategy === 'local') localStorage.setItem('PLDE_CODE', code);
             if (storageStrategy === 'session') sessionStorage.setItem('PLDE_CODE', code);
             
             navigateTo('language-selector-view');
-            checkSavedLanguagePairDropdowns(); 
-            fetchAllLessonMeta(); 
-        } catch (e) { elements.loginStatus.innerText = "SYSTEM ERROR"; elements.loginBtn.disabled = false; }
+            checkSavedPrefs();
+        } catch (e) { elements.loginStatus.innerText = "خطأ في النظام"; elements.loginBtn.disabled = false; }
     }
     
-    function doLogout() {
-        if(confirm('Log out from this device?')) {
-            localStorage.removeItem('PLDE_CODE');
-            sessionStorage.removeItem('PLDE_CODE');
-            window.location.reload();
-        }
-    }
-
-    // --- DATA & SYNC ---
-    function getCurrentLevelKey() { return `${appState.userLanguagePair.native}_${appState.userLanguagePair.target}_${appState.selectedLevel}`; }
-    async function saveProgress(lessonId, score) {
-        const key = getCurrentLevelKey();
-        if (!appState.dbProgress[key]) appState.dbProgress[key] = {};
-        const currentEntry = appState.dbProgress[key][lessonId];
-        const currentBest = currentEntry ? (currentEntry.score || 0) : 0;
-        
-        if (score >= currentBest) appState.dbProgress[key][lessonId] = { score: score, lastPlayed: Date.now() };
-        else if (score >= 80 && currentEntry) currentEntry.lastPlayed = Date.now();
-
-        try { await supabaseClient.from('user_profiles').update({ progress: appState.dbProgress }).eq('access_code', appState.accessCode); } 
-        catch (e) { console.error("Sync Error", e); }
-    }
-
-    // --- SETUP ---
-    function populateLanguageSelectors() {
-        LANGUAGES.forEach(lang => {
-            const o1 = document.createElement('option'); o1.value = lang.code; o1.textContent = lang.name;
-            elements.nativeSelect.appendChild(o1);
-            const o2 = document.createElement('option'); o2.value = lang.code; o2.textContent = lang.name;
-            elements.targetSelect.appendChild(o2);
-        });
-        
-        const updater = () => {
-            updateStatus();
-            elements.startBtn.disabled = !(elements.nativeSelect.value && elements.targetSelect.value && elements.levelSelect.value);
-        };
-        elements.nativeSelect.onchange = updater; 
-        elements.targetSelect.onchange = updater; 
-        elements.levelSelect.onchange = updater;
-    }
-    
-    function checkSavedLanguagePairDropdowns() {
-        const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-        if (saved) {
+    function checkSavedPrefs() {
+        const saved = localStorage.getItem(EDU_STORAGE_KEY);
+        if(saved) {
             try {
                 const data = JSON.parse(saved);
-                elements.nativeSelect.value = data.native; elements.targetSelect.value = data.target; elements.levelSelect.value = data.level;
-                elements.startBtn.disabled = false;
+                elements.stageSelect.value = data.stage;
+                elements.stageSelect.onchange(); // Trigger year population
+                elements.yearSelect.value = data.year;
+                elements.termSelect.value = data.term;
                 updateStatus();
-            } catch (e) {}
+            } catch(e) {}
         }
     }
 
-    function initSupabase() { if (window.supabase) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
-
-    // 1. UI CLEANUP: FETCH ALL META FOR STATUS
+    // --- DATA ---
     async function fetchAllLessonMeta() {
         if (!supabaseClient) return;
-        try {
-            const { data } = await supabaseClient.from('lessons').select('content');
-            appState.allLessonsMeta = (data || []).map(l => (typeof l.content === 'string') ? JSON.parse(l.content).meta : l.content.meta);
-            updateStatus();
-        } catch (e) { console.error(e); }
-    }
-
-    function updateStatus() {
-        const n = elements.nativeSelect.value;
-        const t = elements.targetSelect.value;
-        const l = elements.levelSelect.value;
-        
-        if (!n || !t || !l) {
-            elements.statusLine.innerHTML = "Select languages to see availability.";
-            elements.statusLine.style.color = "black";
-            return;
-        }
-
-        const count = appState.allLessonsMeta.filter(m => {
-            if (!m) return false;
-            // 4. FILTER LOGIC VERIFICATION: StartsWith Logic preserved
-            const matchN = m.native_language && m.native_language.startsWith(n);
-            const matchT = m.target_language && m.target_language.startsWith(t);
-            const matchL = (l === 'ALL' || m.level === l);
-            return matchN && matchT && matchL;
-        }).length;
-
-        if (count > 0) {
-            elements.statusLine.innerHTML = `✅ Found ${count} Lessons for ${n.toUpperCase()} → ${t.toUpperCase()} (${l})`;
-            elements.statusLine.style.color = "green";
-        } else {
-            elements.statusLine.innerHTML = `❌ No content found for this combination.`;
-            elements.statusLine.style.color = "red";
-        }
+        const { data } = await supabaseClient.from('lessons').select('content');
+        appState.allLessonsMeta = (data || []).map(l => (typeof l.content === 'string') ? JSON.parse(l.content).meta : l.content.meta);
+        updateStatus();
     }
 
     async function fetchFilteredLessons() {
-        if (!supabaseClient) return;
-        elements.status.innerText = 'LOADING LESSONS...';
+        elements.status.innerText = 'جاري تحميل المنهج...';
         try {
             const { data } = await supabaseClient.from('lessons').select('*').order('created_at', { ascending: true });
             
-            // FILTER LOGIC UPDATE: OWNER + PUBLIC + LANG
+            // EDU FILTER LOGIC
             appState.lessons = (data || []).filter(l => {
                 try {
                     const c = (typeof l.content === 'string') ? JSON.parse(l.content) : l.content;
                     if (!c.meta) return false;
                     
-                    // 1. Ownership Check
-                    const ownerCode = l.owner_code;
-                    const isMyPrivate = ownerCode === appState.accessCode;
-                    const isPublic = !ownerCode; 
-                    if (!isPublic && !isMyPrivate) return false; // Hide others' private lessons
+                    // Ownership (Public or Mine)
+                    const isPublic = !l.owner_code;
+                    const isMine = l.owner_code === appState.accessCode;
+                    if (!isPublic && !isMine) return false;
 
-                    const dbNative = c.meta.native_language || '';
-                    const dbTarget = c.meta.target_language || '';
-                    
-                    // 2. Lang Check
-                    const matchNative = dbNative.startsWith(appState.userLanguagePair.native);
-                    const matchTarget = dbTarget.startsWith(appState.userLanguagePair.target);
-                    const matchLevel = (appState.selectedLevel === 'ALL' || c.meta.level === appState.selectedLevel);
-                    return matchNative && matchTarget && matchLevel;
+                    // Match Selection
+                    return c.meta.stage === appState.selectedStage && 
+                           c.meta.year === appState.selectedYear && 
+                           c.meta.term === appState.selectedTerm;
                 } catch { return false; }
             });
             
-            // SORTING LOGIC
-            const levelWeight = { "A1": 1, "A1.1": 1.1, "A1.2": 1.2, "A2": 2, "A2.1": 2.1, "A2.2": 2.2, "B1": 3, "B1.1": 3.1, "B1.2": 3.2, "B2": 4, "B2.1": 4.1, "B2.2": 4.2, "C1": 5, "C2": 6 };
-            appState.lessons.sort((a, b) => {
-                let cA = (typeof a.content === 'string') ? JSON.parse(a.content) : a.content;
-                let cB = (typeof b.content === 'string') ? JSON.parse(b.content) : b.content;
-                let levelA = (cA.meta?.level || '').toUpperCase();
-                let levelB = (cB.meta?.level || '').toUpperCase();
-                let wA = levelWeight[levelA] || 99;
-                let wB = levelWeight[levelB] || 99;
-                return wA - wB;
-            });
-
             renderDashboard();
-            if (appState.lessons.length === 0) elements.status.innerText = "";
-            else elements.status.innerText = `FOUND ${appState.lessons.length} LESSONS`;
-        } catch (e) { elements.status.innerText = 'DB ERROR'; }
+            elements.status.innerText = appState.lessons.length === 0 ? "لا توجد دروس حالياً" : "";
+        } catch (e) { elements.status.innerText = 'خطأ في الاتصال'; }
     }
 
-    // --- DASHBOARD RENDER ---
+    // --- RENDER DASHBOARD ---
     function renderDashboard() {
         elements.container.innerHTML = '';
-        const levelProgress = appState.dbProgress[getCurrentLevelKey()] || {};
         
-        // NEW: STUDIO BUTTON CHECK
-        const existingCreatorBtn = document.getElementById('studio-btn');
-        if (existingCreatorBtn) existingCreatorBtn.remove();
+        // PROGRESS KEY GENERATION (EDU_STAGE_YEAR_TERM)
+        // Note: Progress is saved by Lesson ID, but we use this key structure for organization if needed later.
+        // Currently saving purely by Lesson ID inside the User Profile JSON.
         
-        if (['admin', 'creator'].includes(appState.userRole)) {
-            const btn = document.createElement('button');
-            btn.id = 'studio-btn';
-            btn.className = 'settings-btn creator-btn';
-            btn.innerText = '🛠️ LESSON STUDIO';
-            btn.onclick = () => window.open('https://natevskira-wq.github.io/PLDE-Lesson-Generator/', '_blank');
-            // Insert before Change button
-            const changeBtn = document.getElementById('change-languages-btn');
-            elements.dashHeader.insertBefore(btn, changeBtn);
-        }
-        
-        if (appState.lessons.length === 0) {
-            elements.container.innerHTML = `
-                <div style="padding:40px; text-align:center; border: 3px dashed #ccc;">
-                    <div style="font-size:30px; margin-bottom:10px;">📭</div>
-                    <strong>NO LESSONS FOUND</strong><br>
-                    <div style="color:#666; margin-top:5px;">Try a different level or language pair.</div>
-                    <button onclick="history.back()" style="margin-top:20px; width:100%; background:black; color:white;">← GO BACK </button>
-                </div>`;
-            return;
-        }
-
-        let hasDecayDebt = false;
-        const now = Date.now();
-        
-        // DECAY CHECK LOOP
-        for (const lesson of appState.lessons) {
-            const entry = levelProgress[lesson.id];
-            
-            if (entry) {
-                // Get Last Played & SRS Level
-                let lastPlayed = 0;
-                let srsLevel = 1;
-                
-                if (typeof entry === 'object') {
-                    lastPlayed = entry.lastPlayed || 0;
-                    srsLevel = entry.srsLevel || 1;
-                } else {
-                    // Legacy (Number only)
-                    lastPlayed = 0; // Force decay if old data
-                }
-
-                // If never played (score 0), no decay
-                const score = (typeof entry === 'object') ? entry.score : entry;
-                
-                if (score > 0) {
-                    const intervalDays = SRS_INTERVALS[srsLevel - 1] || 1;
-                    const msRequired = intervalDays * ONE_DAY_MS;
-                    const msSince = now - lastPlayed;
-                    
-                    if (msSince > msRequired) {
-                        hasDecayDebt = true;
-                        break; 
-                    }
-                }
-            }
-        }
-        
-        if (hasDecayDebt) elements.status.innerHTML = `<span style="color:red; font-weight:bold;">⚠️ DECAY DETECTED. REFRESH OLD LESSONS.</span>`;
-
-        appState.lessons.forEach((lesson, index) => {
+        appState.lessons.forEach(lesson => {
             const btn = document.createElement('button');
             btn.className = 'lesson-btn';
             
+            // Generate a synthetic key for progress lookup to allow mixing levels in one JSON if needed,
+            // but for now we look up directly by ID in the user's progress object.
+            // Since we need a "Level Key" for the `saveProgress` function, we will use a constant for EDU.
+            const progressKey = `EDU_${appState.selectedStage}_${appState.selectedYear}`;
+            const levelProgress = appState.dbProgress[progressKey] || {};
             const entry = levelProgress[lesson.id];
+            
             let score = 0;
-            let lastPlayed = 0;
-            let srsLevel = 1;
+            if (entry) score = (typeof entry === 'object') ? entry.score : entry;
 
-            if (entry) {
-                if (typeof entry === 'object') {
-                    score = entry.score || 0;
-                    lastPlayed = entry.lastPlayed || 0;
-                    srsLevel = entry.srsLevel || 1;
-                } else {
-                    score = entry; 
-                }
-            }
-            
-            // Check Individual Lesson Decay
-            let isDecayed = false;
-            if (score > 0) {
-                const intervalDays = SRS_INTERVALS[srsLevel - 1] || 1;
-                const msRequired = intervalDays * ONE_DAY_MS;
-                if ((now - lastPlayed) > msRequired) isDecayed = true;
-            }
-
-            let isLocked = false, lockReason = "";
-            if (index > 0) {
-                const prevId = appState.lessons[index - 1].id;
-                const prevEntry = levelProgress[prevId];
-                const prevScore = prevEntry ? (typeof prevEntry === 'object' ? prevEntry.score : prevEntry) : 0;
-                
-                if (prevScore < 90) { isLocked = true; lockReason = "PREV < 90%"; }
-            }
-            
-            // Strict Decay Rule: Lock NEW lessons if DEBT exists
-            if (hasDecayDebt && score === 0) { isLocked = true; lockReason = "FIX DECAY"; }
-
-            const c = (typeof lesson.content === 'string') ? JSON.parse(lesson.content) : lesson.content;
             let badge = '';
+            if (score >= 90) badge = `<span class="score-badge badge-green">مكتمل ✅</span>`;
+            else if (score > 0) badge = `<span class="score-badge">أفضل درجة: ${score}%</span>`;
+            else badge = `<span class="score-badge">جديد</span>`;
 
-            if (isLocked) {
-                badge = `<span class="score-badge">🔒 ${lockReason}</span>`;
-                btn.classList.add('locked'); btn.disabled = true;
-            } else if (isDecayed) {
-                badge = `<span class="score-badge badge-yellow">⚠️ REFRESH (L${srsLevel})</span>`;
-                btn.classList.add('decayed'); btn.onclick = () => loadLesson(lesson);
-            } else if (score >= 90) {
-                badge = `<span class="score-badge badge-green">MASTERED (L${srsLevel})</span>`;
-                btn.onclick = () => loadLesson(lesson);
-            } else if (score > 0) {
-                badge = `<span class="score-badge">BEST: ${score}%</span>`;
-                btn.onclick = () => loadLesson(lesson);
-            } else {
-                badge = `<span class="score-badge">NEW</span>`;
-                btn.onclick = () => loadLesson(lesson);
-            }
-            
-            btn.innerHTML = `<strong>${lesson.title}</strong>${badge}<br><span style="font-size:12px;color:#666">${c.meta?.level || ''}</span>`;
+            btn.innerHTML = `<strong>${lesson.title}</strong>${badge}`;
+            btn.onclick = () => loadLesson(lesson);
             elements.container.appendChild(btn);
         });
     }
 
     async function loadLesson(lesson) {
+        document.getElementById('loading-overlay').style.display = 'flex';
+        await wakeUpAudio();
+        
         try {
-            let c = (typeof lesson.content === 'string') ? JSON.parse(lesson.content) : lesson.content;
-            if (!c.links) throw new Error('Bad Data');
+            const c = (typeof lesson.content === 'string') ? JSON.parse(lesson.content) : lesson.content;
+            appState.currentLesson = lesson; 
+            appState.currentLessonData = c;
+            appState.currentLinkIndex = 0; 
+            appState.currentStepKey = '1_model';
+            appState.mistakeCount = 0;
             
-             // 1. Show "Pro" Loading Screen
-            document.getElementById('loading-overlay').style.display = 'flex';
-            
-            // 2. Force Audio Engine Wake-Up (Silent)
-            await wakeUpAudio();
-            
-            appState.currentLesson = lesson; appState.currentLessonData = c;
-            
-            if(c.meta?.randomize) {
-                const arr = [...c.links];
-                for(let i=arr.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
-                appState.currentLessonData.links = arr;
-            }
-
-            appState.currentLinkIndex = 0; appState.currentStepKey = '1_model';
-            appState.startTime = Date.now(); appState.mistakeCount = 0; appState.linksPassed = 0;
-            appState.inCumulativeMode = false; appState.inFinalBossMode = false;
-            appState.passedLinks = []; appState.finalBossQueue = [];
-            
-            // --- STATE UPDATES ---
-            appState.isDrillActive = true; 
-            appState.isDrillComplete = false; // Reset Safe Passage Flag
-            // ---------------------
-            
-             // 4. Hide Overlay and Go
+            appState.isDrillActive = true;
             document.getElementById('loading-overlay').style.display = 'none';
-            navigateTo('drill-view'); startDrill();
-        } catch(e) { document.getElementById('loading-overlay').style.display = 'none'; alert(e.message); }
+            navigateTo('drill-view');
+            startDrill();
+        } catch(e) { 
+            alert("خطأ في بيانات الدرس"); 
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
     }
 
+    // --- DRILL LOGIC (Simplified for EDU) ---
     function startDrill() {
-        elements.title.innerText = appState.currentLessonData.meta?.title || 'DRILL';
+        elements.title.innerText = appState.currentLessonData.meta?.title || 'تمرين';
         renderStep();
     }
 
     function renderStep() {
-        stopTimer(); resetInput(); appState.isShowingCorrectAnswer = false;
-        elements.phaseLabel.classList.remove('cumulative-warning');
-        elements.autoPlayStatus.style.display = 'none'; 
-        
-        // 2. TTS GLOBAL RESET (ANTI-CHEAT)
-        ttsState.speed = 1.0; 
-        
+        stopTimer(); resetInput();
         const link = appState.currentLessonData.links[appState.currentLinkIndex];
         const step = link.steps[appState.currentStepKey];
-        const meta = appState.currentLessonData.meta || {}; 
         
         elements.stepInfo.innerText = `${appState.currentLinkIndex + 1}/${appState.currentLessonData.links.length}`;
-        elements.stage.innerHTML = '';
-        updatePhaseLabel(step);
         
-        const isInputStep = ['fill_gap','input_strict'].includes(step.type);
-        if(!isInputStep) elements.input.style.display = 'none';
-        else elements.input.style.display = 'block';
-        
-        // --- RENDER CONTENT ---
+        // MAPPING STEP TYPES
         switch (step.type) {
-            case 'imprint': renderImprint(link, step, meta); break;
-            case 'multiple_choice': renderMultipleChoice(link, step); break;
-            case 'audio_match': renderAudioMatch(link, step); break;
-            case 'fill_gap': renderFillGap(link, step); break;
-            case 'input_strict': renderInputStrict(link, step, meta); break;
-            case 'sentence_reorder': renderSentenceReorder(link, step); break;
-            default: elements.stage.innerHTML = `ERR: ${step.type}`;
-        }
-        
-        // --- TIMER CALCULATION ---
-        let finalTime = 0;
-        if (step.time_limit) {
-            let baseTime = step.time_limit;
-            let multiplier = 1.0;
-            if (step.type === 'input_strict' || step.type === 'sentence_reorder' || step.type === 'fill_gap') {
-                multiplier = getTimeMultiplier();
-            }
-            finalTime = Math.round(baseTime * multiplier);
-        } else {
-            elements.timerBar.style.width = '0%';
+            case 'imprint': 
+                elements.phaseLabel.innerText = "المرحلة 1: الاستماع والحفظ";
+                renderImprint(link); 
+                break;
+            case 'input_strict': 
+                elements.phaseLabel.innerText = "المرحلة 2: الكتابة";
+                renderInputStrict(link); 
+                break;
+            case 'sentence_reorder':
+                elements.phaseLabel.innerText = "المرحلة 3: تكوين الجمل";
+                renderSentenceReorder(link);
+                break;
         }
 
-        // --- AUTO-PLAY LOGIC ---
-        // Support both new 'autoplay_drill' and legacy 'audio_autoplay' flags
-        // Imprint has its own internal logic, so skip it here
-        const autoPlayEnabled = (meta.autoplay_drill === true || meta.audio_autoplay === true);
-        const shouldAutoPlay = (autoPlayEnabled && step.type !== 'imprint');
-
-        if (shouldAutoPlay) {
-            // 1. Lock UI
-            setInputState(false);
-            elements.autoPlayStatus.style.display = 'block';
-            elements.autoPlayStatus.innerText = '🎧 LISTENING...';
-            
-            // 2. Play Trigger Audio (Question)
-            // Use Trigger text and Native language (e.g. "House" in English -> You write "Haus" in German)
-            const textToPlay = link.trigger.text;
-            const langToPlay = meta.native_language; 
-            
-            speak(textToPlay, langToPlay, () => {
-                // 3. On Finish: Unlock & Start Timer
-                elements.autoPlayStatus.style.display = 'none';
-                setInputState(true);
-                if (finalTime > 0) startTimer(finalTime);
-            }, true); // Force 1.0x speed
-        } else {
-            // No Auto-Play: Just start timer if it exists
-            if (finalTime > 0) startTimer(finalTime);
-        }
+        // TIMER
+        if (step.time_limit) startTimer(step.time_limit);
     }
 
-    function updatePhaseLabel(step) {
-        let label = "DRILL";
-        if(appState.inFinalBossMode) label = "FINAL BOSS";
-        else if(appState.inCumulativeMode) { label = "CUMULATIVE REVIEW"; elements.phaseLabel.classList.add('cumulative-warning'); }
-        else if(step.type === 'imprint') label = "PHASE 1: IMPRINT";
-        else if(step.type === 'multiple_choice') label = "PHASE 2: RECOGNITION";
-        else if(step.type === 'audio_match') label = "PHASE 2: LISTENING";
-        else if(step.type === 'fill_gap') label = "PHASE 3: COMPLETION";
-        else if(step.type === 'sentence_reorder') label = "PHASE 3: CONSTRUCTION";
-        else if(step.type === 'input_strict') label = "PHASE 4: PRODUCTION";
-        elements.phaseLabel.innerText = label;
-    }
-
-    // --- RENDER HELPERS ---
-    function renderImprint(link, step, meta) {
-        let html = '';
-        const showText = meta.show_text !== false; 
-        // 1. Check if Response should be hidden (Test Mode)
-        const hideResponse = meta.hide_imprint_response === true;
-
-        // Render Trigger (Always shown)
-        html += renderMedia(link.trigger, 'TRIGGER', meta.native_language, link.trigger.translation, null, showText); 
+    function renderImprint(link) {
+        // Trigger is Native (Arabic), Response is Target (English)
+        let html = `<div style="font-size:24px; margin-bottom:10px;">${link.trigger.text}</div>`;
+        if(link.trigger.image_url) html += `<img src="${link.trigger.image_url}" style="max-height:200px; max-width:100%; margin-bottom:15px;">`;
         
-        // Render Response (Conditional)
-        if (!hideResponse) {
-            html += renderMedia(link.response, 'RESPONSE', meta.target_language, link.response.translation, link.response.phonetic, true);
-        }
+        html += `<div class="speakable" style="font-size:32px; font-weight:bold; color:var(--accent); direction:ltr;" onclick="speak('${link.response.text.replace(/'/g, "\\'")}', 'en')">${link.response.text}</div>`;
         
         elements.stage.innerHTML = html;
-        elements.submitBtn.innerText = "READY";
-        
-        // Default State: Enabled
-        elements.input.style.display = 'none';
-        elements.voiceBtn.style.display = 'none';
+        elements.submitBtn.innerText = "التالي";
         elements.submitBtn.disabled = false;
-
-        // 2. Auto-Play Logic
-        if (meta.autoplay_imprint) {
-            setInputState(false); 
-            elements.submitBtn.disabled = true; 
-            elements.autoPlayStatus.style.display = 'block';
-            elements.autoPlayStatus.innerText = '🎧 LISTENING...';
-            
-            let hasUnlocked = false;
-            const unlockUI = () => {
-                if (hasUnlocked) return;
-                hasUnlocked = true;
-                elements.autoPlayStatus.style.display = 'none';
-                setInputState(true);
-                elements.submitBtn.disabled = false;
-            };
-            setTimeout(unlockUI, 4000); // Safety Timeout
-            speak(link.trigger.text, meta.native_language, unlockUI, true);
-        }
-    }
-
-    function renderAudioMatch(link, step) {
-        // Setup UI
+        elements.inputArea.style.display = 'block';
         elements.input.style.display = 'none';
         elements.voiceBtn.style.display = 'none';
-        elements.submitBtn.style.display = 'inline-block';
-        elements.submitBtn.innerText = "CONFIRM";
-        elements.submitBtn.disabled = true;
-
-        appState.selectedAudioOption = null; // Reset selection
-
-        // Render Trigger (Using renderMedia to respect image/text toggles)
-        const meta = appState.currentLessonData.meta || {};
-        const showText = meta.show_text !== false; 
-        let html = renderMedia(link.trigger, '', meta.native_language, null, null, showText); 
         
-        // Render Options Grid
-        html += `<div class="audio-options-container">`;
-        
-        const lang = appState.currentLessonData.meta.target_language;
-        const options = [...(step.options || [])];
-        
-        // Fisher-Yates shuffle
-        for (let i = options.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [options[i], options[j]] = [options[j], options[i]];
-        }
+        // Auto Speak English
+        speak(link.response.text, 'en');
+    }
 
-        options.forEach((opt, idx) => {
-             const safeOpt = opt.replace(/'/g, "\\'");
-             // 2. TTS Fix: Force Normal Speed for Audio Options
-             html += `<button id="am-btn-${idx}" class="audio-option-btn" onclick="handleAudioSelect('${safeOpt}', 'am-btn-${idx}', '${lang}')">🔊 LISTEN</button>`;
-        });
-        html += `</div>`;
-
+    function renderInputStrict(link) {
+        let html = `<div style="font-size:24px; margin-bottom:20px;">${link.trigger.text}</div>`;
+        if(link.trigger.image_url) html += `<img src="${link.trigger.image_url}" style="max-height:150px; margin-bottom:15px;">`;
+        
         elements.stage.innerHTML = html;
-    }
-
-    function renderInputStrict(link, step, meta) {
-        let html = `<div style="font-size:32px; font-weight:bold; margin-bottom:20px;">`;
-        // Use renderMedia helper logic for the trigger content itself if needed, but for Strict Input we usually want text
-        // However, let's respect "Hide Text" for the trigger here too:
-        const showText = meta.show_text !== false;
-        
-        // Custom rendering for strict input trigger to allow hide-text + audio icon
-        html += renderMedia(link.trigger, '', meta.native_language, link.trigger.translation, link.trigger.phonetic, showText);
-
-        html += `</div>`;
-        
-        // AUDIO MATCHER SAFETY MODE
-        const isKorean = meta.target_language.startsWith('ko');
-        const targetText = link.response.text;
-        const isShort = (isKorean && targetText.length <= 2) || (!isKorean && targetText.length <= 3);
-
-        if (isShort) {
-            // HIDE INPUT & MIC
-            elements.input.style.display = 'none';
-            elements.voiceBtn.style.display = 'none';
-            
-            // GENERATE AUDIO OPTIONS
-            renderAudioSelection(targetText, meta.target_language);
-            
-            // RENDER HEADER
-            elements.stage.innerHTML = html + `<div id="audio-options-wrapper"></div>`;
-            
-            // Re-render buttons into wrapper
-            setTimeout(() => {
-                const wrapper = document.getElementById('audio-options-wrapper');
-                if (wrapper && appState.audioOptionsHtml) {
-                    wrapper.innerHTML = appState.audioOptionsHtml;
-                }
-            }, 0);
-            
-            // SETUP SUBMIT
-            elements.submitBtn.innerText = "CONFIRM";
-            elements.submitBtn.disabled = true; // Wait for selection
-            elements.submitBtn.style.display = 'inline-block';
-            
-        } else {
-            // STANDARD MODE
-            elements.stage.innerHTML = html;
-            elements.input.style.display = 'block';
-            elements.submitBtn.style.display = 'inline-block';
-            elements.submitBtn.disabled = true;
-            elements.voiceBtn.style.display = 'inline-block';
-            elements.submitBtn.innerText = "SUBMIT";
-        }
-    }
-    
-    // HELPERS FOR AUDIO MATCHER
-    function getDistractors(correctText) {
-        const links = appState.currentLessonData.links;
-        const others = links.filter(l => l.response.text !== correctText);
-        // Shuffle others
-        for (let i = others.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [others[i], others[j]] = [others[j], others[i]];
-        }
-        // Return 2 text values
-        return others.slice(0, 2).map(l => l.response.text);
-    }
-
-    function renderAudioSelection(correctText, lang) {
-        appState.selectedAudioOption = null; // Reset
-        
-        const distractors = getDistractors(correctText);
-        const options = [correctText, ...distractors];
-        
-        // Shuffle options
-        for (let i = options.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [options[i], options[j]] = [options[j], options[i]];
-        }
-        
-        let html = `<div class="audio-options-container">`;
-        options.forEach((opt, idx) => {
-             const safeOpt = opt.replace(/'/g, "\\'");
-             // 2. TTS Fix: Force Normal Speed for Audio Options
-             html += `<button id="audio-btn-${idx}" class="audio-option-btn" onclick="handleAudioSelect('${safeOpt}', 'audio-btn-${idx}', '${lang}')">🔊 LISTEN</button>`;
-        });
-        html += `</div>`;
-        
-        appState.audioOptionsHtml = html; // Store for injection
-    }
-    
-    window.handleAudioSelect = (text, btnId, lang) => {
-        // Play Audio (Force Normal Speed)
-        speak(text, lang, null, true);
-        
-        // UI Update
-        document.querySelectorAll('.audio-option-btn').forEach(b => b.classList.remove('selected'));
-        document.getElementById(btnId).classList.add('selected');
-        
-        // Logic Update
-        appState.selectedAudioOption = text;
-        elements.submitBtn.disabled = false;
-    };
-
-    function renderMedia(obj, label, lang, translation, phonetic, showText = true) {
-        if (!obj) return '';
-        const meta = appState.currentLessonData.meta || {};
-        
-        // Final visibility logic: Caller request AND Meta setting
-        const textVisible = showText && (meta.show_text !== false);
-        const showTrans = meta.show_translation === true;
-        const showPhone = meta.show_phonetic === true;
-        const hasImage = obj.image_url && obj.image_url !== 'placeholder';
-
-        let out = '<div style="margin: 15px 0;">';
-        if (label) out += `<div style="font-size:12px; letter-spacing:2px; margin-bottom:5px;">${label}</div>`;
-
-        const safeText = obj.text ? obj.text.replace(/'/g, "\\'") : "";
-
-        // 1. IMAGE ONLY MODE
-        if (!textVisible && hasImage) {
-             out += `<img src="${obj.image_url}" style="max-width:100%; max-height:300px; border: 2px solid #000; margin-bottom:10px;">`;
-        }
-        // 2. AUDIO ONLY MODE (No Text, No Image)
-        else if (!textVisible && !hasImage) {
-             out += `<div class="speakable" style="font-size:60px; cursor:pointer;" onclick="speak('${safeText}', '${lang}')">🔊</div>`;
-             out += `<div style="font-size:12px; color:#999; margin-top:5px;">(Listen)</div>`;
-        }
-        // 3. STANDARD MODE (Text + Optional Image)
-        else {
-            if (obj.text) {
-                out += `<div class="speakable" style="font-size:28px; font-weight:bold;" onclick="speak('${safeText}', '${lang}')">${obj.text}</div>`;
-            }
-            if (hasImage) {
-                out += `<img src="${obj.image_url}" style="max-width:100%; max-height:200px; margin-top:10px;">`;
-            }
-        }
-
-        if (translation && showTrans) out += `<div class="translation-text">${translation}</div>`;
-        if (phonetic && showPhone) out += `<div class="phonetic-text">${phonetic}</div>`;
-
-        if (obj.audio_url && obj.audio_url !== 'placeholder') {
-            out += `<audio controls src="${obj.audio_url}" autoplay style="margin-top:10px; height:30px;"></audio>`;
-        }
-        out += '</div>';
-        return out;
-    }
-
-    function renderMultipleChoice(link, step) {
-        elements.input.style.display = 'none';
-        elements.voiceBtn.style.display = 'none';
-        elements.submitBtn.style.display = 'none'; 
-        
-        const meta = appState.currentLessonData.meta || {};
-        const showText = meta.show_text !== false;
-
-        // Use renderMedia to respect settings
-        let html = renderMedia(link.trigger, '', meta.native_language, null, null, showText);
-        
-        step.options.forEach(opt => {
-            html += `<button class="option-btn" onclick="validate('${opt.replace(/'/g, "\\'")}', 'keyboard')">${opt}</button>`;
-        });
-        elements.stage.innerHTML = html;
-    }
-
-    function renderFillGap(link, step) {
-        elements.stage.innerHTML = `<div style="font-size:20px; margin-bottom:20px;">${link.trigger.text}</div><div style="font-size:32px; font-weight:bold;">${step.sentence_structure}</div>`;
         elements.input.style.display = 'block';
-        elements.submitBtn.style.display = 'inline-block';
+        elements.voiceBtn.style.display = 'inline-block';
+        elements.submitBtn.innerText = "تأكيد";
         elements.submitBtn.disabled = true;
-        elements.submitBtn.innerText = "SUBMIT";
+        
+        // Focus input
+        setTimeout(() => elements.input.focus(), 100);
     }
-
-    function renderSentenceReorder(link, step) {
+    
+    function renderSentenceReorder(link) {
         elements.input.style.display = 'none'; 
         elements.voiceBtn.style.display = 'none';
         elements.submitBtn.style.display = 'inline-block';
-        elements.submitBtn.innerText = "SUBMIT";
+        elements.submitBtn.innerText = "تأكيد";
         
         const target = link.response.text;
-        const words = target.split(' ').filter(w => w.length > 0);
-        appState.reorderState.mode = (words.length === 1) ? 'letters' : 'words';
-        appState.reorderState.originalTarget = target;
+        const words = target.split(' ');
         
-        const items = (appState.reorderState.mode === 'letters') ? target.split('') : words;
-        const itemObjs = items.map((val, i) => ({ value: val, id: `item-${i}-${Date.now()}` }));
-        
-        appState.reorderState.shuffledItems = [...itemObjs];
-        for (let i = appState.reorderState.shuffledItems.length - 1; i > 0; i--) {
+        // Shuffle
+        const shuffled = [...words];
+        for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [appState.reorderState.shuffledItems[i], appState.reorderState.shuffledItems[j]] = [appState.reorderState.shuffledItems[j], appState.reorderState.shuffledItems[i]];
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
         
-        appState.reorderState.selectedItems = [];
-        appState.reorderState.availableItems.clear();
-        itemObjs.forEach(i => appState.reorderState.availableItems.set(i.id, i));
-
-        let html = `<div style="font-size:24px; font-weight:bold; margin-bottom:10px;">${link.trigger.text}</div>
-                    <div id="selected-words-area"></div>
-                    <div class="${appState.reorderState.mode === 'letters' ? 'letter-bank' : 'word-bank'}" id="bank-container"></div>`;
-        
-        elements.stage.innerHTML = html;
+        appState.reorderState = { targetWords: words, current: [], pool: shuffled };
         updateReorderUI();
     }
-
+    
     function updateReorderUI() {
-        const bank = document.getElementById('bank-container');
-        const area = document.getElementById('selected-words-area');
-        if(!bank || !area) return;
-
-        let bankHtml = '';
-        appState.reorderState.shuffledItems.forEach(item => {
-             const disabled = !appState.reorderState.availableItems.has(item.id);
-             const cls = appState.reorderState.mode === 'letters' ? 'letter-btn' : 'word-btn';
-             bankHtml += `<button class="${cls}" id="${item.id}" ${disabled?'disabled':''} onclick="handleReorderClick('${item.id}')">${item.value}</button>`;
+        // Render Sentence Reorder Logic (Simplified for brevity)
+        let html = `<div id="selected-words-area">`;
+        if(appState.reorderState.current.length === 0) html += `<span style="color:#999">اضغط على الكلمات بالترتيب الصحيح</span>`;
+        appState.reorderState.current.forEach((w, i) => {
+            html += `<button class="word-pill" onclick="removeFromSentence(${i})">${w}</button>`;
         });
-        bank.innerHTML = bankHtml;
-
-        let areaHtml = '';
-        if(appState.reorderState.selectedItems.length === 0) {
-            areaHtml = '<div style="color:#999;">Tap items below...</div>';
-        } else {
-            appState.reorderState.selectedItems.forEach((item, idx) => {
-                const cls = appState.reorderState.mode === 'letters' ? 'letter-pill' : 'word-pill';
-                areaHtml += `<button class="${cls}" onclick="handleReorderRemove(${idx})">${item.value}</button>`;
-            });
-        }
-        area.innerHTML = areaHtml;
-
-        const joiner = appState.reorderState.mode === 'letters' ? '' : ' ';
-        appState.userInput = appState.reorderState.selectedItems.map(i => i.value).join(joiner);
-        elements.submitBtn.disabled = appState.reorderState.selectedItems.length !== appState.reorderState.shuffledItems.length;
-    }
-
-    window.handleReorderClick = (id) => {
-        const item = appState.reorderState.availableItems.get(id);
-        if(!item) return;
-        appState.reorderState.selectedItems.push(item);
-        appState.reorderState.availableItems.delete(id);
-        updateReorderUI();
-    };
-
-    window.handleReorderRemove = (idx) => {
-        const item = appState.reorderState.selectedItems[idx];
-        appState.reorderState.selectedItems.splice(idx, 1);
-        appState.reorderState.availableItems.set(item.id, item);
-        updateReorderUI();
-    };
-// --- SEMANTIC NUMBER NORMALIZER ---
-    function semanticNormalize(text) {
-        if (!text) return "";
-        let s = text.toString().toLowerCase().trim();
-
-        // 1. Currency Map
-        s = s.replace(/€/g, 'euro').replace(/\$/g, 'dollar').replace(/£/g, 'pound');
-
-        // 2. German Word-to-Digit Map (Compounds allowed)
-        // Order matters: Process larger/specific numbers first if needed, but simple digit replacement works for "Zweihundert" -> "2hundert" -> "200"
-        const deMap = {
-            'eins': '1', 'ein': '1', 'zwei': '2', 'drei': '3', 'vier': '4', 'fünf': '5',
-            'sechs': '6', 'sieben': '7', 'acht': '8', 'neun': '9', 'zehn': '10',
-            'elf': '11', 'zwölf': '12', 'zwanzig': '20', 'dreißig': '30',
-            'hundert': '00', 'tausend': '000'
-        };
-
-        // 3. English Word-to-Digit Map
-        const enMap = {
-            'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5',
-            'six': '6', 'seven': '7', 'eight': '8', 'nine': '9', 'ten': '10',
-            'eleven': '11', 'twelve': '12', 'twenty': '20', 'thirty': '30',
-            'hundred': '00', 'thousand': '000'
-        };
-
-        // Apply Replacements
-        // German (Global match to handle compounds like "zweihundert" -> "200")
-        for (let [word, digit] of Object.entries(deMap)) {
-            s = s.replace(new RegExp(word, 'g'), digit);
-        }
+        html += `</div><div class="word-bank">`;
+        appState.reorderState.pool.forEach((w, i) => {
+            if(w !== null) html += `<button class="word-btn" onclick="addToSentence(${i})">${w}</button>`;
+        });
+        html += `</div>`;
+        elements.stage.innerHTML = html;
         
-        // English (Boundaries preferred to avoid partial matches, e.g., 'one' inside 'bone')
-        for (let [word, digit] of Object.entries(enMap)) {
-            s = s.replace(new RegExp(`\\b${word}\\b`, 'g'), digit);
-        }
-
-        // 4. Strip Spaces and Punctuation (Standardize)
-        // "2 00 euro" becomes "200euro", "200 €" becomes "200euro"
-        return s.replace(/[\s.,\-]/g, '');
+        appState.userInput = appState.reorderState.current.join(' ');
+        elements.submitBtn.disabled = appState.reorderState.current.length !== appState.reorderState.targetWords.length;
     }
+    
+    window.addToSentence = (idx) => {
+        appState.reorderState.current.push(appState.reorderState.pool[idx]);
+        appState.reorderState.pool[idx] = null;
+        updateReorderUI();
+    };
+    window.removeFromSentence = (idx) => {
+        const word = appState.reorderState.current[idx];
+        appState.reorderState.current.splice(idx, 1);
+        // Find first null slot or push back
+        const nullIdx = appState.reorderState.pool.indexOf(null);
+        if(nullIdx !== -1) appState.reorderState.pool[nullIdx] = word;
+        else appState.reorderState.pool.push(word);
+        updateReorderUI();
+    };
+
     // --- VALIDATION ---
-    function validate(val, source='keyboard') {
-        if(appState.isShowingCorrectAnswer) return;
+    function validate(val, source) {
+        if(elements.submitBtn.innerText === "التالي") { nextStep(); return; }
         
-        // Handle "Audio Option" special case
-        if (elements.submitBtn.innerText === "CONFIRM" && appState.selectedAudioOption) {
-            val = appState.selectedAudioOption; 
-        }
-
         stopTimer();
-        appState.currentInputSource = source;
-
-        // 3. Imprint Bypass (Safety Check)
-        if(!appState.inCumulativeMode && !appState.inFinalBossMode) {
-             const step = appState.currentLessonData.links[appState.currentLinkIndex].steps[appState.currentStepKey];
-             if(step && step.type === 'imprint') { nextStep(); return; }
-        }
-
-        // 2. Identify Context
-        let link = null;
-        if (appState.inFinalBossMode) {
-            link = appState.finalBossQueue[appState.cumulativeIndex];
-        } else if (appState.inCumulativeMode) {
-            link = appState.cumulativeQueue[appState.cumulativeIndex];
+        const link = appState.currentLessonData.links[appState.currentLinkIndex];
+        const correct = link.response.text.trim().toLowerCase().replace(/[.,!]/g, '');
+        const user = val.trim().toLowerCase().replace(/[.,!]/g, '');
+        
+        if (user === correct) {
+            elements.feedback.style.color = 'green';
+            elements.feedback.innerText = "اجابة صحيحة!";
+            speak(link.response.text, 'en'); // Reinforcement
+            setTimeout(nextStep, 1000);
         } else {
-            link = appState.currentLessonData.links[appState.currentLinkIndex];
-        }
-        
-        const target = link.response.text;
-        appState.userInput = val;
-        const meta = appState.currentLessonData.meta || {};
-        
-        let passed = false;
-        
-        // CASE A: Audio Match Confirmation
-        if (elements.submitBtn.innerText === "CONFIRM" && source === 'keyboard') {
-            passed = (val === target);
-        }
-        // CASE B: Voice Input (Korean & Standard)
-        else if(source === 'voice') {
-            const langCode = (meta.target_language || '').split('-')[0];
-            
-            // Basic Digit Map (Legacy)
-            val = val.replace(/\b\d+\b/g, (match) => {
-                if (DIGIT_MAP[langCode] && DIGIT_MAP[langCode][match]) return DIGIT_MAP[langCode][match];
-                return match;
-            });
-            appState.userInput = val; // Update input for feedback
-
-            if(meta && (meta.target_language.startsWith('ko'))) {
-                const result = koreanMatcher.matchWithAlternatives(appState.voiceCandidates, target, {
-                    threshold: meta.voice_threshold || 0.7 
-                });
-                passed = result.match;
-            } else {
-                // SEMANTIC CHECK FOR VOICE
-                const semUser = semanticNormalize(val);
-                const semTarget = semanticNormalize(target);
-                
-                // Check Normalized Equality OR Levenshtein on Original
-                if (semUser === semTarget) {
-                    passed = true;
-                } else {
-                    const cleanUser = val.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
-                    const cleanTarget = target.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
-                    const similarity = koreanMatcher.calculateSimilarity(cleanUser, cleanTarget);
-                    passed = similarity >= (meta.voice_threshold || 0.8);
-                }
-            }
-        } 
-        // CASE C: Standard Text Input
-        else {
-            // SEMANTIC CHECK FOR TYPING
-            const semUser = semanticNormalize(val);
-            const semTarget = semanticNormalize(target);
-            
-            if (semUser === semTarget) {
-                passed = true;
-            } else {
-                // Fallback to strict string match
-                const cleanUser = val.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").replace(/\s+/g,' ').trim().toLowerCase();
-                const cleanTarget = target.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").replace(/\s+/g,' ').trim().toLowerCase();
-                passed = (cleanUser === cleanTarget);
-            }
-        }
-        
-        console.log(`QA LOG: "${val}" vs "${target}" | Normalized: "${semanticNormalize(val)}" vs "${semanticNormalize(target)}" | Passed: ${passed}`);
-
-        if(passed) pass();
-        else {
-             if(appState.inCumulativeMode || appState.inFinalBossMode) failCumulative();
-             else fail();
+            elements.feedback.style.color = 'red';
+            elements.feedback.innerText = "خطأ! حاول مرة أخرى";
+            appState.mistakeCount++;
+            document.body.classList.add('fail-flash');
+            setTimeout(() => {
+                document.body.classList.remove('fail-flash');
+                renderStep(); // Reset
+            }, 1000);
         }
     }
-    function pass() {
-        if (appState.isAnswered) return;
-        appState.isAnswered = true;
-        elements.feedback.style.color = 'green';
-        elements.feedback.innerText = "CORRECT";
-        
-        if(!appState.inCumulativeMode && !appState.inFinalBossMode) {
-            const l = appState.currentLessonData.links[appState.currentLinkIndex];
-            if(!appState.passedLinks.some(pl=>pl.trigger.text===l.trigger.text)) appState.passedLinks.push(l);
-        }
 
-        setTimeout(() => {
-            if(appState.inCumulativeMode) { appState.isAnswered=false; elements.feedback.innerText=""; nextCumulativeStep(); }
-            else if(appState.inFinalBossMode) { appState.isAnswered=false; elements.feedback.innerText=""; nextFinalBossStep(); }
-            else { appState.isAnswered=false; nextStep(); }
-        }, 600);
-    }
-
-    function fail() {
-        stopTimer();
-        if(!appState.inCumulativeMode && !appState.inFinalBossMode) appState.mistakeCount++;
-        document.body.classList.add('fail-flash');
-        setTimeout(()=>document.body.classList.remove('fail-flash'),400);
-        elements.feedback.style.color='red';
-        elements.feedback.innerText="FAIL";
-        
-        setTimeout(()=>{ appState.currentStepKey='1_model'; renderStep(); }, 1000);
-    }
-
-    function failCumulative() {
-        if(appState.isShowingCorrectAnswer) return;
-        stopTimer();
-        appState.isShowingCorrectAnswer = true;
-        
-        const link = appState.inCumulativeMode ? appState.cumulativeQueue[appState.cumulativeIndex] : appState.finalBossQueue[appState.cumulativeIndex];
-        const meta = appState.currentLessonData.meta || {};
-
-        elements.input.readOnly = true;
-        elements.submitBtn.disabled = true;
-        elements.voiceBtn.disabled = true;
-        elements.feedback.style.color = 'red';
-        elements.feedback.innerText = "WRONG";
-        
-        speak(link.response.text, meta.target_language);
-        
-        document.body.classList.add('fail-flash');
-        setTimeout(()=>document.body.classList.remove('fail-flash'),400);
-
-        elements.stage.innerHTML = `
-            <div style="text-align:center;">
-                <div style="color:#666;">YOU SAID: <span style="color:red;">${appState.userInput}</span></div>
-                <div class="correct-answer-display">${link.response.text}</div>
-                <div style="margin-top:20px;">RESTARTING CHAIN...</div>
-            </div>`;
-            
-        setTimeout(() => {
-            document.body.classList.remove('fail-flash');
-            appState.cumulativeIndex = 0;
-            appState.isShowingCorrectAnswer = false;
-            
-            // 1. DETERMINE WHICH QUEUE TO SHUFFLE
-            let queueToShuffle = null;
-            if (appState.inFinalBossMode) {
-                queueToShuffle = appState.finalBossQueue;
-            } else if (appState.inCumulativeMode) {
-                queueToShuffle = appState.cumulativeQueue;
-            }
-
-            // 2. FIX: Shuffle ONLY if Randomized is ON
-            if (meta.randomize && queueToShuffle && queueToShuffle.length > 1) {
-                for (let i = queueToShuffle.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [queueToShuffle[i], queueToShuffle[j]] = [queueToShuffle[j], queueToShuffle[i]];
-                }
-                console.log("Queue reshuffled on fail.");
-            }
-            
-            // 3. RENDER
-            if (appState.inFinalBossMode) {
-                renderFinalBossStep();
-            } else {
-                renderCumulativeStep();
-            }
-        }, 2500);
-    }
-
-    // --- MODULAR LOOP & PHASES ---
     function nextStep() {
         const steps = Object.keys(appState.currentLessonData.links[appState.currentLinkIndex].steps).sort();
         const currIdx = steps.indexOf(appState.currentStepKey);
         
-        // MODULAR PHASE LOGIC: Check meta.phases to see if we should skip
-        let nextIdx = currIdx + 1;
-        const phases = (appState.currentLessonData.meta && appState.currentLessonData.meta.phases) ? appState.currentLessonData.meta.phases : {};
-        
-        // Check if we can proceed to next steps
-        while(nextIdx < steps.length) {
-            const nextKey = steps[nextIdx];
-            // Check flags
-            if (nextKey === '2_recognition' && phases.recognition === false) { nextIdx++; continue; }
-            if (nextKey === '3_reorder' && phases.reorder === false) { nextIdx++; continue; }
-            if (nextKey === '4_production' && phases.production === false) { nextIdx++; continue; }
-            if (nextKey === '5_timed_recall' && phases.recall === false) { nextIdx++; continue; }
-            break; // Found a valid step
-        }
-        
-        if(nextIdx < steps.length) {
-            appState.currentStepKey = steps[nextIdx];
+        if(currIdx < steps.length - 1) {
+            appState.currentStepKey = steps[currIdx + 1];
             renderStep();
         } else {
-            appState.linksPassed++;
-            const interval = appState.currentLessonData.meta.cumulative_interval || 3;
-            
-            // 3. Cumulative Logic Toggle
-            const cumulativeEnabled = phases.cumulative !== false; // Default true
-
-            if(cumulativeEnabled && appState.linksPassed > 0 && appState.linksPassed % interval === 0 && appState.currentLinkIndex < appState.currentLessonData.links.length - 1) {
-                if (appState.passedLinks.length > 0) {
-                    appState.currentLinkIndex++;
-                    startCumulativeDrill();
-                    return;
-                }
-            }
-            
-            // Move to next link
+            // Next Link
             if(appState.currentLinkIndex < appState.currentLessonData.links.length - 1) {
                 appState.currentLinkIndex++;
                 appState.currentStepKey = Object.keys(appState.currentLessonData.links[appState.currentLinkIndex].steps).sort()[0];
                 renderStep();
             } else {
-                // End of Lesson
-                checkForFinalBoss();
+                finishDrill();
             }
         }
     }
     
-    function checkForFinalBoss() {
-        const phases = (appState.currentLessonData.meta && appState.currentLessonData.meta.phases) ? appState.currentLessonData.meta.phases : {};
-        if (phases.final_boss === false) {
-            showReportCard();
-        } else {
-            if(!appState.inFinalBossMode && !appState.inCumulativeMode) {
-                startFinalBoss();
-            } else {
-                showReportCard();
-            }
+    async function finishDrill() {
+        const total = appState.currentLessonData.links.length;
+        const score = Math.max(0, 100 - (appState.mistakeCount * 10)); // Simple scoring
+        
+        // Save Progress
+        const key = `EDU_${appState.selectedStage}_${appState.selectedYear}`;
+        if (!appState.dbProgress[key]) appState.dbProgress[key] = {};
+        const oldScore = appState.dbProgress[key][appState.currentLesson.id]?.score || 0;
+        
+        if (score >= oldScore) {
+            appState.dbProgress[key][appState.currentLesson.id] = { score: score, lastPlayed: Date.now() };
+            await supabaseClient.from('user_profiles').update({ progress: appState.dbProgress }).eq('access_code', appState.accessCode);
         }
-    }
-
-    // --- SUB-ROUTINES (CUMULATIVE & FINAL BOSS) ---
-    function startCumulativeDrill() {
-        if (!appState.passedLinks || appState.passedLinks.length === 0) { nextStep(); return; }
-        appState.inCumulativeMode = true; appState.cumulativeIndex = 0;
-        appState.cumulativeQueue = [...appState.passedLinks];
-        
-        // FIX: Only shuffle if randomization is enabled in metadata
-        if (appState.currentLessonData.meta && appState.currentLessonData.meta.randomize) {
-            for (let i = appState.cumulativeQueue.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [appState.cumulativeQueue[i], appState.cumulativeQueue[j]] = [appState.cumulativeQueue[j], appState.cumulativeQueue[i]];
-            }
-        }
-        
-        renderCumulativeStep();
-    }
-    
-    function renderCumulativeStep() {
-        stopTimer(); resetInput(); appState.isShowingCorrectAnswer = false;
-        const link = appState.cumulativeQueue[appState.cumulativeIndex];
-        const meta = appState.currentLessonData.meta || {};
-        elements.phaseLabel.innerText = "CUMULATIVE REVIEW";
-        elements.phaseLabel.classList.add('cumulative-warning');
-        
-        renderInputStrict(link, null, meta);
-        
-        // AUTO-PLAY TRIGGER LOGIC (Fix: Use autoplay_drill or audio_autoplay)
-        // Also force normal speed (true)
-        if (meta.autoplay_drill || meta.audio_autoplay) {
-            setInputState(false);
-            elements.autoPlayStatus.style.display = 'block';
-            elements.autoPlayStatus.innerText = '🎧 LISTENING...';
-
-            speak(link.trigger.text, meta.native_language, () => {
-                elements.autoPlayStatus.style.display = 'none';
-                setInputState(true);
-                startTimer(7);
-            }, true); 
-        } else {
-            startTimer(7);
-        }
-    }
-    
-    function nextCumulativeStep() {
-        appState.cumulativeIndex++;
-        if(appState.cumulativeIndex >= appState.cumulativeQueue.length) {
-            appState.inCumulativeMode = false;
-            // Return to normal flow logic (safety check)
-            if(appState.currentLinkIndex < appState.currentLessonData.links.length) {
-                const steps = Object.keys(appState.currentLessonData.links[appState.currentLinkIndex].steps).sort();
-                appState.currentStepKey = steps[0];
-                renderStep();
-            } else startFinalBoss();
-        } else renderCumulativeStep();
-    }
-
-    function startFinalBoss() {
-        // Fix: Safety Check for empty links
-        if (!appState.currentLessonData.links || appState.currentLessonData.links.length === 0) {
-            showReportCard();
-            return;
-        }
-        appState.inFinalBossMode = true;
-        // Copy the links
-        appState.finalBossQueue = [...appState.currentLessonData.links];
-        
-        // FIX: Explicitly Re-Shuffle IF meta.randomize is TRUE.
-        // If false, it keeps the original linear order.
-        if (appState.currentLessonData.meta && appState.currentLessonData.meta.randomize) {
-            for (let i = appState.finalBossQueue.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [appState.finalBossQueue[i], appState.finalBossQueue[j]] = [appState.finalBossQueue[j], appState.finalBossQueue[i]];
-            }
-        }
-
-        appState.cumulativeIndex = 0;
-        renderFinalBossStep();
-    }
-    
-    function renderFinalBossStep() {
-        stopTimer(); resetInput(); appState.isShowingCorrectAnswer = false;
-        elements.autoPlayStatus.style.display = 'none';
-
-        const link = appState.finalBossQueue[appState.cumulativeIndex];
-        const meta = appState.currentLessonData.meta || {};
-        
-        elements.phaseLabel.innerText = "FINAL BOSS";
-        
-        renderInputStrict(link, null, meta);
-        elements.input.placeholder = "One last time...";
-        
-        // AUTO-PLAY TRIGGER LOGIC
-        if (meta.autoplay_drill || meta.audio_autoplay) {
-            setInputState(false);
-            elements.autoPlayStatus.style.display = 'block';
-            elements.autoPlayStatus.innerText = '🎧 LISTENING...';
-
-            speak(link.trigger.text, meta.native_language, () => {
-                elements.autoPlayStatus.style.display = 'none';
-                setInputState(true);
-                startTimer(7);
-            }, true);
-        } else {
-            startTimer(7);
-        }
-    }
-    
-    function nextFinalBossStep() {
-        appState.cumulativeIndex++;
-        if(appState.cumulativeIndex >= appState.finalBossQueue.length) {
-            appState.inFinalBossMode = false;
-            showReportCard();
-        } else renderFinalBossStep();
-    }
-
-    function showReportCard() {
-        const totalSteps = appState.currentLessonData.links.length * 5; 
-        const totalAttempts = totalSteps + appState.mistakeCount;
-        const accuracy = Math.round((totalSteps / totalAttempts) * 100);
-        
-        // --- SAFE PASSAGE GRANTED ---
-        appState.isDrillComplete = true; 
-        appState.isDrillActive = false; // Optional, but good for cleanup
-        // ----------------------------
-
-        let grade = 'F', color = 'red';
-        if (accuracy >= 95) { grade = 'S'; color = 'green'; }
-        else if (accuracy >= 90) { grade = 'A'; color = 'green'; }
-        else if (accuracy >= 80) grade = 'B'; 
-        else if (accuracy >= 70) grade = 'C';
-        
-        if (color === 'green') saveProgress(appState.currentLesson.id, accuracy);
 
         elements.stage.innerHTML = `
-            <div class="report-card">
-                <h1>COMPLETE</h1>
-                <div class="report-grade" style="color: ${color}">${grade}</div>
-                <div class="report-stat">ACCURACY: ${accuracy}%</div>
-                <button onclick="exitDrill()" style="margin-top: 20px; width: 100%;">BACK TO DASHBOARD</button>
-            </div>`;
-            
-        elements.phaseLabel.innerText = "REPORT CARD";
-        
-        // Fix: Hiding sticky footer entirely to avoid overlap
+            <h1>انتهى الدرس!</h1>
+            <div style="font-size:60px; color:${score>80?'green':'orange'}">${score}%</div>
+            <button onclick="history.back()" style="width:100%; margin-top:20px;">العودة للوحة التحكم</button>
+        `;
         elements.inputArea.style.display = 'none';
-        
-        elements.input.style.display = 'none';
-        elements.voiceBtn.style.display = 'none';
-        elements.submitBtn.style.display = 'none';
-        elements.timerBar.style.width = '0%';
+        elements.phaseLabel.innerText = "النتيجة";
     }
-    
-    window.exitDrill = () => {
-        fetchFilteredLessons(); 
-        history.back(); 
-    };
 
     // --- EVENTS ---
     function setupEvents() {
         elements.loginBtn.onclick = handleLogin;
-        elements.accessCodeInput.onkeydown = (e) => { if(e.key==='Enter') handleLogin(); };
-        
         elements.startBtn.onclick = () => {
-            appState.userLanguagePair = { native: elements.nativeSelect.value, target: elements.targetSelect.value };
-            appState.selectedLevel = elements.levelSelect.value;
-            localStorage.setItem(LANGUAGE_STORAGE_KEY, JSON.stringify({...appState.userLanguagePair, level: appState.selectedLevel}));
+            appState.selectedStage = elements.stageSelect.value;
+            appState.selectedYear = elements.yearSelect.value;
+            appState.selectedTerm = elements.termSelect.value;
+            
+            // Save prefs
+            localStorage.setItem(EDU_STORAGE_KEY, JSON.stringify({
+                stage: appState.selectedStage, year: appState.selectedYear, term: appState.selectedTerm
+            }));
+            
             fetchFilteredLessons();
             navigateTo('dashboard-view');
         };
         
-        elements.changeLangBtn.onclick = () => history.back();
-        document.getElementById('back-btn').onclick = () => history.back();
-        
-        // NEW: Logout Button
-        elements.logoutBtn.onclick = doLogout;
+        document.getElementById('change-languages-btn').onclick = () => navigateTo('language-selector-view');
+        document.getElementById('back-btn').onclick = () => { if(confirm("هل تريد الخروج؟")) history.back(); };
+        document.getElementById('logout-btn').onclick = () => { localStorage.clear(); location.reload(); };
 
-        elements.input.oninput = (e) => { appState.userInput = e.target.value; elements.submitBtn.disabled = !e.target.value.trim(); };
-        elements.input.onkeydown = (e) => { 
-            if(e.key === 'Enter') {
-                const step = appState.currentLessonData?.links[appState.currentLinkIndex].steps[appState.currentStepKey];
-                // Imprint step?
-                if(step && step.type === 'imprint') validate('', 'keyboard');
-                else if(!elements.submitBtn.disabled) validate(appState.userInput, 'keyboard');
-            }
-        };
-        elements.submitBtn.onclick = () => validate(appState.userInput, 'keyboard');
+        elements.input.oninput = (e) => { elements.submitBtn.disabled = !e.target.value.trim(); };
+        elements.input.onkeydown = (e) => { if(e.key === 'Enter' && !elements.submitBtn.disabled) validate(elements.input.value, 'keyboard'); };
+        elements.submitBtn.onclick = () => validate(elements.input.value, 'keyboard');
     }
 
+    // --- SPEECH UTILS ---
+    function speak(text, lang) {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === 'en' ? 'en-US' : 'ar-SA';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+    }
+    
+    function wakeUpAudio() { return new Promise(r => { const u = new SpeechSynthesisUtterance('.'); u.volume=0; u.onend=r; window.speechSynthesis.speak(u); setTimeout(r,500); }); }
+
     function initSpeech() {
-        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-            elements.voiceBtn.style.display = 'none'; return;
-        }
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const sr = new SR();
-        sr.continuous = false; sr.interimResults = true;
-        sr.maxAlternatives = 5; 
+        if (!('webkitSpeechRecognition' in window)) { elements.voiceBtn.style.display = 'none'; return; }
+        const sr = new webkitSpeechRecognition();
+        sr.continuous = false; sr.interimResults = true; sr.lang = 'en-US'; // ALWAYS ENGLISH FOR EDU
         
         sr.onresult = (e) => {
-            const results = e.results[e.results.length-1];
-            if(results.isFinal) {
-                appState.voiceCandidates = Array.from(results).map(r => ({
-                    transcript: r.transcript,
-                    confidence: r.confidence
-                }));
-                
-                const t = results[0].transcript;
-                elements.input.value = t; appState.userInput = t;
-                elements.submitBtn.disabled = false;
-                validate(t, 'voice');
-            } else {
-                elements.input.value = results[0].transcript;
-            }
+            const t = e.results[0][0].transcript;
+            elements.input.value = t;
+            if(e.results[0].isFinal) { elements.submitBtn.disabled = false; validate(t, 'voice'); }
         };
-        sr.onend = () => { appState.isListening = false; elements.voiceBtn.classList.remove('voice-listening'); elements.voiceBtn.innerText="🎤 VOICE"; };
-        
-        elements.voiceBtn.onclick = () => {
-            if(appState.isListening) sr.stop();
-            else {
-                sr.lang = appState.currentLessonData?.meta?.target_language || 'en-US';
-                sr.start(); appState.isListening = true; elements.voiceBtn.classList.add('voice-listening'); elements.voiceBtn.innerText="🔴 LISTENING";
-            }
-        };
-        appState.speechRecognition = sr;
+        sr.onend = () => { appState.isListening = false; elements.voiceBtn.innerText = "🎤 ميكروفون"; };
+        elements.voiceBtn.onclick = () => { appState.isListening = true; sr.start(); elements.voiceBtn.innerText = "🔴 استمع..."; };
     }
 
     function startTimer(sec) {
-        appState.timerValue = sec; appState.timerMax = sec;
+        let t = sec;
         elements.timerBar.style.width = '100%';
         appState.timerInterval = setInterval(() => {
-            appState.timerValue -= 0.1;
-            elements.timerBar.style.width = (appState.timerValue/appState.timerMax*100)+'%';
-            if(appState.timerValue<=0) {
-                if(appState.inCumulativeMode || appState.inFinalBossMode) failCumulative(); else fail();
-            }
+            t -= 0.1;
+            elements.timerBar.style.width = (t/sec*100)+'%';
+            if(t<=0) { clearInterval(appState.timerInterval); elements.feedback.innerText="انتهى الوقت!"; appState.mistakeCount++; setTimeout(nextStep, 1000); }
         }, 100);
     }
     function stopTimer() { clearInterval(appState.timerInterval); }
-    function resetInput() {
-        appState.isAnswered = false; appState.userInput = ''; 
-        elements.input.value = ''; elements.input.readOnly = false;
-        elements.voiceBtn.disabled = false; elements.submitBtn.disabled = true;
-        elements.feedback.innerText = '';
-        appState.selectedAudioOption = null; // Fix: Reset selected option state
-        elements.submitBtn.innerText = 'SUBMIT'; // Fix: Reset button text
-        
-        // Reset Footer Display
-        elements.inputArea.style.display = 'block'; // Ensure container is visible
-        elements.submitBtn.style.display = 'inline-block';
-        elements.voiceBtn.style.display = 'inline-block';
-        elements.input.style.display = 'block';
-    }
+    function resetInput() { elements.input.value=''; elements.feedback.innerText=''; elements.input.focus(); }
 </script>
 </body>
 </html>
